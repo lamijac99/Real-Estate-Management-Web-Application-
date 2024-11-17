@@ -1,6 +1,6 @@
 2. zadatak
 -------------
--Problem je prestavljalo redanje elemenata slijeva nadesno iako je sve zajedno centrirano. 
+-Problem je predstavljalo redanje elemenata slijeva nadesno iako je sve zajedno centrirano. 
 Neki od pokusaja ukljucuju: 
 
 .grid-lista-nekretnina::after {
@@ -17,3 +17,8 @@ onome sa gridom, ali prilikom smanjivanja stranice dolazilo je do neadektvatnog 
 
 U ovom zadatku sam max-width zamijenila sa konkretnom sirinom metodom try and fail da bi izgled
 odgovarao prvobitnom.Takodjer sam povecala iframe da ukomponira i dodane ikonice.
+
+3.zadatak
+--------------
+Iako u zadatku nije naglaseno pretpostavila sam da nastranici vijesti takodjer treba biti iframe, te 
+sam to dodala bez nekih modifikacija.
