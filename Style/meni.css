@@ -28,3 +28,27 @@ li a {
 li a:hover {
     color: #ff9900;
 }
+
+li a img {
+    display: block;
+    margin: 5px auto 0;
+    width: 20px; 
+    height: auto;
+   
+    transition: transform 1s ease-in-out; 
+    transform-origin: bottom; 
+}
+
+li a:hover img {
+    transform: scale(2);
+}
+
+li a:hover span {
+    opacity: 0 ; 
+    transition: opacity 0.5s ease-in-out;
+  
+}
+
+li a span {
+   transition: opacity 0.5s ease-in-out 0.5s; 
+}
