@@ -1,0 +1,19 @@
+2. zadatak
+-------------
+-Problem je prestavljalo redanje elemenata slijeva nadesno iako je sve zajedno centrirano. 
+Neki od pokusaja ukljucuju: 
+
+.grid-lista-nekretnina::after {
+    content: '';            
+    flex: auto;             
+}
+
+Bilo je donekle uspjesno. Redanje je zaista pocinjalo slijeva, ali i cijeli element je bio blago 
+pomaknut nalijevo. Pored toga, ako je samo jedan red koji nije u potpunosti ispunjen, redanje bi
+opet pocinjalo slijeva, dok u slucaju grida redanje je centrirano dok se prvi red ne ispuni.
+
+Drugi pokusaj je bio sa dodavanjem margina. Tim pokusajem se postigao odgovarajuci izgled slican 
+onome sa gridom, ali prilikom smanjivanja stranice dolazilo je do neadektvatnog ponasanja.
+
+U ovom zadatku sam max-width zamijenila sa konkretnom sirinom metodom try and fail da bi izgled
+odgovarao prvobitnom.Takodjer sam povecala iframe da ukomponira i dodane ikonice.
