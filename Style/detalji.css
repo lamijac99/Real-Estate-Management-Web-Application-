@@ -12,7 +12,7 @@ body h3 {
 iframe {
   border: none; 
   width: 100%;
-  height: 50px;
+  height: 80px;
 }
 
 /* Stil za div #osnovno */
@@ -65,6 +65,9 @@ iframe {
   border: 1px solid #000;
   padding: 20px;
   margin: 20px;
+  display:grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
 }
 
 .upit {
@@ -72,4 +75,39 @@ iframe {
   padding: 10px;
   margin-bottom: 10px;
   background-color: white;
+}
+
+.carousel-nav {
+  display: none;
+  text-align: center;
+}
+
+@media (min-width: 800px) {
+  #upiti {
+      grid-template-columns: repeat(2, 1fr); 
+  }
+}
+
+@media (max-width: 800px) and (min-width: 600px) {
+  #upiti {
+      grid-template-columns: 1fr; 
+  }
+}
+
+@media (max-width: 600px) {
+  #upiti {
+      grid-template-columns: 1fr;  
+  }
+
+  .upit {
+      display: none; 
+  }
+
+  .upit:first-child {
+      display: block; 
+  }
+
+  .carousel-nav {
+      display: block; 
+  }
 }
