@@ -1,5 +1,6 @@
 body{
     margin:0;
+    position: relative;
 }
 .grid-container {
     display: grid; 
@@ -7,7 +8,7 @@ body{
 
 .glavnaVijest {
     grid-column: 1 / -1; 
-    background-color: lightblue;
+    background-color:#fdf1d3;
     padding: 20px;
     text-align: center;
     border: 2px solid #0d0d0d;
@@ -26,7 +27,7 @@ body{
 }
 
 .kvadratnaVijest {
-    background-color: lightgoldenrodyellow;
+    background-color: lightblue;
     aspect-ratio: 1/1;
     padding: 20px;
     border: 2px solid #0d0d0d;
@@ -148,7 +149,7 @@ body{
         grid-column: 1;
         grid-row: 6;
     }
-
+    
     .kvadratnaVijest:nth-child(12) {
         grid-column: 2;
         grid-row: 6;
@@ -167,6 +168,15 @@ body{
     .visokaVijest:nth-child(11) {
         grid-column: 2;
         height: auto; 
+        aspect-ratio: 1 / 2; 
     }
     
 }
+
+iframe {
+    border: none; 
+    width: 100%;
+    height: 80px;
+    margin:0;
+  }
+  
