@@ -8,66 +8,36 @@ window.onload = function () {
         const sirinaEkrana = window.innerWidth;
 
         if (sirinaEkrana > 800) {
-           
+            // Prikaz u dvije kolone
             glavniElement.style.display = "grid";
-            glavniElement.style.gridTemplateColumns = "repeat(2, 1fr)";  
+            glavniElement.style.gridTemplateColumns = "repeat(2, 1fr)";
             glavniElement.style.gap = "20px";
-            sviElementi.forEach(element => {
-                element.style.display = "block";
-                glavniElement.appendChild(element);
-            });
+            glavniElement.innerHTML = Array.from(sviElementi).map(el => el.outerHTML).join("");
             document.querySelector(".carousel-nav").style.display = "none";
         } else if (sirinaEkrana <= 800 && sirinaEkrana >= 600) {
-            
+            // Prikaz u jednoj koloni
             glavniElement.style.display = "grid";
             glavniElement.style.gridTemplateColumns = "1fr";
             glavniElement.style.gap = "20px";
-            sviElementi.forEach(element => {
-                element.style.display = "block";
-                glavniElement.appendChild(element);
-            });
+            glavniElement.innerHTML = Array.from(sviElementi).map(el => el.outerHTML).join("");
             document.querySelector(".carousel-nav").style.display = "none";
         } else {
-           
+            // Carousel prikaz
             glavniElement.style.display = "block";
-            sviElementi.forEach((element, index) => {
-                element.style.display = index === 0 ? "block" : "none"; 
-                glavniElement.appendChild(element);
-            });
+            const prviElement = sviElementi[0];
+            glavniElement.innerHTML = prviElement.outerHTML;
             document.querySelector(".carousel-nav").style.display = "block";
         }
     }
-
-   
-    const postaviCarousel = () => {
-        let trenutnoVidljiv = 0;
-
-        function prikaziElement(index) {
-            sviElementi.forEach((element, i) => {
-                element.style.display = i === index ? "block" : "none";
-            });
-        }
-
-        return {
-            fnLijevo: function () {
-                trenutnoVidljiv = (trenutnoVidljiv - 1 + sviElementi.length) % sviElementi.length;
-                prikaziElement(trenutnoVidljiv);
-            },
-            fnDesno: function () {
-                trenutnoVidljiv = (trenutnoVidljiv + 1) % sviElementi.length;
-                prikaziElement(trenutnoVidljiv);
-            },
-        };
-    };
-
-    const carousel = postaviCarousel();
+    const carousel = postaviCarousel(glavniElement, sviElementi);
+    btnLijevo.addEventListener("click", carousel.fnLijevo);
+    btnDesno.addEventListener("click", carousel.fnDesno);
 
     if (carousel) {
         btnLijevo.addEventListener("click", carousel.fnLijevo);
         btnDesno.addEventListener("click", carousel.fnDesno);
     }
 
-    
     prilagodiPrikaz();
     window.addEventListener("resize", prilagodiPrikaz);
 };
