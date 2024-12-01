@@ -203,28 +203,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const izracunajBtn = document.getElementById("izracunaj-btn");
     
     izracunajBtn.addEventListener("click", () => {
-        const tipNekretnine = document.getElementById("tip_nekretnine").value;
-        const lokacija = document.getElementById("lokacija").value;
-        const tipGrijanja = document.getElementById("tip_grijanja").value;
-        const minKvadratura = parseFloat(document.getElementById("min_kvadratura").value) || 0;
-        const maxKvadratura = parseFloat(document.getElementById("max_kvadratura").value) || Infinity;
-        const minCijena = parseFloat(document.getElementById("min_cijena").value) || 0;
-        const maxCijena = parseFloat(document.getElementById("max_cijena").value) || Infinity;
-        const minGodinaIzgradnje = parseInt(document.getElementById("min_godina_izgradnje").value) || 0;
-        const maxGodinaIzgradnje = parseInt(document.getElementById("max_godina_izgradnje").value) || Infinity;
-        
-        let kriterij = {
-            tip_nekretnine: tipNekretnine, 
-            lokacija: lokacija, 
-            tip_grijanja: tipGrijanja,
-            min_kvadratura: minKvadratura, 
-            max_kvadratura: maxKvadratura, 
-            min_cijena: minCijena, 
-            max_cijena: maxCijena,
-            min_godina_izgradnje: minGodinaIzgradnje,
-            max_godina_izgradnje: maxGodinaIzgradnje
-        };
-        
+       const tipNekretnine = document.getElementById("tip_nekretnine").value;
+const lokacija = document.getElementById("lokacija").value;
+const tipGrijanja = document.getElementById("tip_grijanja").value;
+const minKvadratura = parseFloat(document.getElementById("min_kvadratura").value) || 0;
+const maxKvadratura = parseFloat(document.getElementById("max_kvadratura").value) || Infinity;
+const minCijena = parseFloat(document.getElementById("min_cijena").value) || 0;
+const maxCijena = parseFloat(document.getElementById("max_cijena").value) || Infinity;
+const minGodinaIzgradnje = parseInt(document.getElementById("min_godina_izgradnje").value) || 0;
+const maxGodinaIzgradnje = parseInt(document.getElementById("max_godina_izgradnje").value) || Infinity;
+
+let kriterij = {
+    tip_nekretnine: tipNekretnine, 
+    lokacija: lokacija, 
+    tip_grijanja: tipGrijanja,
+    min_kvadratura: minKvadratura, 
+    max_kvadratura: maxKvadratura, 
+    min_cijena: minCijena, 
+    max_cijena: maxCijena,
+    min_godina_izgradnje: minGodinaIzgradnje,
+    max_godina_izgradnje: maxGodinaIzgradnje
+};
+
         const instancaStatistika = StatistikaNekretnina();
         instancaStatistika.init(listaNekretnina, listaKorisnika);
         
@@ -279,8 +279,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const periodiInputs = document.getElementById("periodi-inputs");
         const noviInput = document.createElement("div");
         noviInput.innerHTML = `
-            <input type="date" placeholder="Od datuma" class="period-od" />
-            <input type="date" placeholder="Do datuma" class="period-do" />
+           <input type="number" placeholder="Od godine" class="period-od" min="1900" max="2100" />
+           <input type="number" placeholder="Do godine" class="period-do" min="1900" max="2100" />
         `;
         periodiInputs.appendChild(noviInput);
     });
@@ -316,7 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const od = periodOdElements[i].value;
             const do_ = periodDoElements[i].value;
             if (od && do_) {
-                periodi.push({ od: new Date(od), do: new Date(do_) });
+                periodi.push({ od: od, do: do_ });
             }
         }
 

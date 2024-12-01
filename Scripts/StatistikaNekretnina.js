@@ -38,8 +38,8 @@ let StatistikaNekretnina = function () {
         let nekretninePoPeriodima = {};
         for (let i = 0; i < periodi.length; i++) {
             nekretninePoPeriodima[i] = instancaSpisakNekretnina.listaNekretnina.filter(nekretnina => {
-                let datumObjave = new Date(nekretnina.datum_objave.split('.').reverse().join('-'));
-                return datumObjave >= new Date(periodi[i].od) && datumObjave <= new Date(periodi[i].do);
+                let datumObjave = new Date(nekretnina.datum_objave.split('.').reverse().join('-')).getFullYear();
+                return datumObjave >= periodi[i].od && datumObjave <= periodi[i].do;
             });
     
             console.log(`Period ${i}: ${periodi[i].od} - ${periodi[i].do}, Broj nekretnina: ${nekretninePoPeriodima[i].length}`);
