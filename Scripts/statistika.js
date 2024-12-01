@@ -113,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
             naziv: "Uredski prostor",
             kvadratura: 75,
             cijena: 250000,
-            tip_grijanja: "klima uređaj",
+            tip_grijanja: "struja",
             lokacija: "Ilidža",
             godina_izgradnje: 2015,
             datum_objave: "10.09.2023.",
@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
             naziv: "Uredski prostor",
             kvadratura: 15,
             cijena: 2500,
-            tip_grijanja: "klima uređaj",
+            tip_grijanja: "plin",
             lokacija: "Ilidža",
             godina_izgradnje: 2015,
             datum_objave: "10.09.2023.",
@@ -149,7 +149,7 @@ document.addEventListener("DOMContentLoaded", () => {
             naziv: "Uredski prostor",
             kvadratura: 150,
             cijena: 100000,
-            tip_grijanja: "klima uređaj",
+            tip_grijanja: "plin",
             lokacija: "Ilidža",
             godina_izgradnje: 2015,
             datum_objave: "10.09.2023.",
@@ -204,19 +204,27 @@ document.addEventListener("DOMContentLoaded", () => {
     
     izracunajBtn.addEventListener("click", () => {
         const tipNekretnine = document.getElementById("tip_nekretnine").value;
+        const lokacija = document.getElementById("lokacija").value;
+        const tipGrijanja = document.getElementById("tip_grijanja").value;
         const minKvadratura = parseFloat(document.getElementById("min_kvadratura").value) || 0;
         const maxKvadratura = parseFloat(document.getElementById("max_kvadratura").value) || Infinity;
         const minCijena = parseFloat(document.getElementById("min_cijena").value) || 0;
         const maxCijena = parseFloat(document.getElementById("max_cijena").value) || Infinity;
-    
-    
+        const minGodinaIzgradnje = parseInt(document.getElementById("min_godina_izgradnje").value) || 0;
+        const maxGodinaIzgradnje = parseInt(document.getElementById("max_godina_izgradnje").value) || Infinity;
+        
         let kriterij = {
             tip_nekretnine: tipNekretnine, 
+            lokacija: lokacija, 
+            tip_grijanja: tipGrijanja,
             min_kvadratura: minKvadratura, 
             max_kvadratura: maxKvadratura, 
             min_cijena: minCijena, 
-            max_cijena: maxCijena 
+            max_cijena: maxCijena,
+            min_godina_izgradnje: minGodinaIzgradnje,
+            max_godina_izgradnje: maxGodinaIzgradnje
         };
+        
         const instancaStatistika = StatistikaNekretnina();
         instancaStatistika.init(listaNekretnina, listaKorisnika);
         
@@ -342,7 +350,8 @@ const groupedData = periodi.map((_, periodIndex) => {
 
 
 groupedData.forEach((data, periodIndex) => {
-    const labels = rasponiCijena.map((_, index) => `R${index}`);
+    const labels = rasponiCijena.map(raspon => `${raspon.od} - ${raspon.do}`);
+    
     const dataForPeriod = {
         labels: labels,
         datasets: [{

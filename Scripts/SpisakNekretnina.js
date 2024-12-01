@@ -37,6 +37,26 @@ let SpisakNekretnina = function () {
                 return false;
             }
 
+            // Filtriranje po lokaciji
+            if (kriterij.lokacija && nekretnina.lokacija !== kriterij.lokacija) {
+                return false;
+            }
+
+            // Filtriranje po tipu grijanja
+            if (kriterij.tip_grijanja && nekretnina.tip_grijanja !== kriterij.tip_grijanja) {
+                return false;
+            }
+
+            // Filtriranje po minimalnoj godini izgradnje
+            if (kriterij.min_godina_izgradnje && nekretnina.godina_izgradnje < kriterij.min_godina_izgradnje) {
+                return false;
+            }
+
+            // Filtriranje po maksimalnoj godini izgradnje
+            if (kriterij.max_godina_izgradnje && nekretnina.godina_izgradnje > kriterij.max_godina_izgradnje) {
+                return false;
+            }
+
             return true;
         });
     }
