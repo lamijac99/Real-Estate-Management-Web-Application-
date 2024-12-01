@@ -57,6 +57,24 @@ let SpisakNekretnina = function () {
                 return false;
             }
 
+
+            // Filtriranje po datumu objave
+            if (kriterij.datum_objave) {
+                console.log("ulazak");
+                let datumObjave = new Date(nekretnina.datum_objave.split('.').reverse().join('-'));
+                datumObjave.setHours(0, 0, 0, 0);
+datumObjave = new Date(datumObjave.toLocaleString("en-GB", { timeZone: "Europe/Sarajevo" }));
+                let uneseniDatum = new Date(kriterij.datum_objave.split('.').reverse().join('-'));
+                uneseniDatum.setHours(0, 0, 0, 0);
+uneseniDatum = new Date(uneseniDatum.toLocaleString("en-GB", { timeZone: "Europe/Sarajevo" }));
+                console.log(datumObjave);
+                console.log(uneseniDatum);
+                if (datumObjave.getTime() !== uneseniDatum.getTime()) {
+                    return false;
+                }
+               
+            }
+
             return true;
         });
     }

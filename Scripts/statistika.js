@@ -212,6 +212,7 @@ const minCijena = parseFloat(document.getElementById("min_cijena").value) || 0;
 const maxCijena = parseFloat(document.getElementById("max_cijena").value) || Infinity;
 const minGodinaIzgradnje = parseInt(document.getElementById("min_godina_izgradnje").value) || 0;
 const maxGodinaIzgradnje = parseInt(document.getElementById("max_godina_izgradnje").value) || Infinity;
+const datumObjave = document.getElementById("datum_objave").value;
 
 let kriterij = {
     tip_nekretnine: tipNekretnine, 
@@ -222,7 +223,8 @@ let kriterij = {
     min_cijena: minCijena, 
     max_cijena: maxCijena,
     min_godina_izgradnje: minGodinaIzgradnje,
-    max_godina_izgradnje: maxGodinaIzgradnje
+    max_godina_izgradnje: maxGodinaIzgradnje,
+    datum_objave: datumObjave
 };
 
         const instancaStatistika = StatistikaNekretnina();
