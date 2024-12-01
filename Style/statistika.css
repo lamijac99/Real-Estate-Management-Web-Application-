@@ -45,27 +45,32 @@ section h2 {
     color: #0077cc;
 }
 
-#filter-form {
+#filter-form,
+#filter-form1 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
 }
 
-#filter-form label {
+#filter-form label,
+#filter-form1 label {
     display: block;
     margin-bottom: 0.5rem;
     font-weight: bold;
 }
 
 #filter-form input,
-#filter-form select {
+#filter-form select,
+#filter-form1 input,
+#filter-form1 select {
     width: 100%;
     padding: 0.5rem;
     border: 1px solid #ccc;
     border-radius: 4px;
 }
 
-#filter-form button {
+#filter-form button,
+#filter-form1 button {
     grid-column: span 2;
     padding: 0.75rem;
     background-color: #0077cc;
@@ -77,9 +82,11 @@ section h2 {
     transition: background-color 0.3s;
 }
 
-#filter-form button:hover {
+#filter-form button:hover,
+#filter-form1 button:hover {
     background-color: #005fa3;
 }
+
 
 #rezultati {
     padding: 1rem;

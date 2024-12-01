@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
         {
             id: 7,
             tip_nekretnine: "Poslovni prostor",
-            naziv: "Uredski prostor",
+            naziv: "Uredski prostor1",
             kvadratura: 15,
             cijena: 2500,
             tip_grijanja: "plin",
@@ -146,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
         {
             id: 8,
             tip_nekretnine: "Poslovni prostor",
-            naziv: "Uredski prostor",
+            naziv: "Uredski prostor2",
             kvadratura: 150,
             cijena: 100000,
             tip_grijanja: "plin",
@@ -394,6 +394,54 @@ groupedData.forEach((data, periodIndex) => {
 
 });
 
+//sekcija za outlier
+
+
+const rezultatiElement1 = document.getElementById("rezultati1");
+const outlierBtn = document.getElementById("outlierBtn");
+
+outlierBtn.addEventListener("click", () => {
+const tipNekretnine1 = document.getElementById("tip_nekretnine1").value;
+const lokacija1 = document.getElementById("lokacija1").value;
+const tipGrijanja1 = document.getElementById("tip_grijanja1").value;
+const minKvadratura1 = parseFloat(document.getElementById("min_kvadratura1").value) || 0;
+const maxKvadratura1 = parseFloat(document.getElementById("max_kvadratura1").value) || Infinity;
+const minCijena1 = parseFloat(document.getElementById("min_cijena1").value) || 0;
+const maxCijena1 = parseFloat(document.getElementById("max_cijena1").value) || Infinity;
+const minGodinaIzgradnje1 = parseInt(document.getElementById("min_godina_izgradnje1").value) || 0;
+const maxGodinaIzgradnje1 = parseInt(document.getElementById("max_godina_izgradnje1").value) || Infinity;
+const datumObjave1 = document.getElementById("datum_objave1").value;
+const nazivSvojstva = document.getElementById("odabir_kriterija1").value;
+
+if (nazivSvojstva === '') {
+    alert('Molimo vas da odaberete kriterij (kvadratura ili cijena).');}
+   
+else{
+    console.log(nazivSvojstva);
+let kriterij1 = {
+ tip_nekretnine: tipNekretnine1, 
+ lokacija: lokacija1, 
+ tip_grijanja: tipGrijanja1,
+ min_kvadratura: minKvadratura1, 
+ max_kvadratura: maxKvadratura1, 
+ min_cijena: minCijena1, 
+ max_cijena: maxCijena1,
+ min_godina_izgradnje: minGodinaIzgradnje1,
+ max_godina_izgradnje: maxGodinaIzgradnje1,
+ datum_objave: datumObjave1
+};
+
+     const instancaStatistika = StatistikaNekretnina();
+     instancaStatistika.init(listaNekretnina, listaKorisnika);
+     
+     let outlier = instancaStatistika.outlier(kriterij1,nazivSvojstva);
+ 
+     if (outlier === null ) {
+         rezultatiElement1.textContent = "Nema nekretnina koje odgovaraju zadanim kriterijima.";
+     } else {
+         rezultatiElement1.textContent = `Imamo sljedeci outlier: ${outlier.naziv} .`;
+     }}
+ });
 
 
 
