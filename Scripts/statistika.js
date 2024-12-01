@@ -190,6 +190,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     ];
 
+    const korisnikSelect = document.getElementById("korisnik");
+
+    listaKorisnika.forEach(korisnik => {
+        const option = document.createElement("option");
+        option.value = korisnik.id;
+        option.textContent = `${korisnik.ime} (${korisnik.username})`;
+        korisnikSelect.appendChild(option);
+    });
+
     const rezultatiElement = document.getElementById("rezultati");
     const izracunajBtn = document.getElementById("izracunaj-btn");
     
