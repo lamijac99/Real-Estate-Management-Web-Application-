@@ -286,6 +286,19 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
         rasponiCijenaInputs.appendChild(noviInput);
     });
+    const refreshHistogramBtn = document.getElementById("refresh-histogram");
+
+   
+    refreshHistogramBtn.addEventListener("click", () => {
+        const periodiInputs = document.querySelectorAll(".period-od, .period-do");
+        periodiInputs.forEach(input => input.value = "");
+        const rasponiCijenaInputs = document.querySelectorAll(".raspon-cijena-od, .raspon-cijena-do");
+        rasponiCijenaInputs.forEach(input => input.value = "");
+
+       
+        const canvases = document.querySelectorAll('canvas');
+        canvases.forEach(canvas => canvas.parentNode.removeChild(canvas));
+    });
 
     document.getElementById("iscrtaj-histogram").addEventListener("click", () => {
         const periodi = [];
@@ -298,6 +311,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 periodi.push({ od: new Date(od), do: new Date(do_) });
             }
         }
+
+    
 
         const rasponiCijena = [];
         const rasponOdElements = document.querySelectorAll(".raspon-cijena-od");

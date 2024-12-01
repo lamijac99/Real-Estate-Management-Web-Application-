@@ -15,7 +15,7 @@
     <main>
         <section id="filter-sekcija">
             <h2>Izaberite kriterije za filtriranje</h2>
-            <p>*nije nužno ispuniti sve kriterije</p>
+            <h6>*nije nužno ispuniti sve kriterije</h6>
             <form id="filter-form">
                 <label for="tip_nekretnine">Tip nekretnine:</label>
                 <select id="tip_nekretnine" name="tip_nekretnine">
@@ -74,9 +74,11 @@
                 </div>
                 <button id="dodaj-raspon">Dodaj cjenovni raspon</button><br></br>
                 <button id="iscrtaj-histogram">Iscrtaj histogram</button>
+                <button id="refresh-histogram">Resetuj Histogram</button>
             </div>        
            
             <canvas id="histogram-canvas" width="400" height="200"></canvas>
+            
         </section>
     </main>
     <script src="../Scripts/SpisakNekretnina.js"></script>
