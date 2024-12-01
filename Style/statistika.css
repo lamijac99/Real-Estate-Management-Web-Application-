@@ -1,0 +1,185 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    background-color: white;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: #0077cc;
+    color: white;
+    padding: 1rem 0;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2rem;
+}
+
+main {
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+section {
+    background: rgb(180, 208, 229);;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+section h2 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    color: #0077cc;
+}
+
+#filter-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+#filter-form label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+#filter-form input,
+#filter-form select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+#filter-form button {
+    grid-column: span 2;
+    padding: 0.75rem;
+    background-color: #0077cc;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+#filter-form button:hover {
+    background-color: #005fa3;
+}
+
+#rezultati {
+    padding: 1rem;
+    background-color: #f9f9f9;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+#moje-nekretnine-sekcija {
+    margin-top: 2rem;
+}
+
+#moje-nekretnine-sekcija label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+#moje-nekretnine-sekcija select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+#moje-nekretnine-sekcija button {
+    padding: 0.75rem;
+    background-color: #0077cc;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+#moje-nekretnine-sekcija button:hover {
+    background-color: #005fa3;
+}
+
+#mojeNekretnineRezultatiElement {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: #f9f9f9;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+#histogram-sekcija {
+    margin-top: 2rem;
+    padding: 2rem;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    background-color:rgb(180, 208, 229);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#histogram-sekcija h2 {
+    font-size: 24px;
+    margin-bottom: 1rem;
+    color: #0077cc;
+}
+
+#histogram-sekcija h3 {
+    font-size: 18px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    color: #555;
+}
+
+#periodi-inputs input,
+#rasponi-cijena-inputs input {
+    width: 48%;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+}
+
+#dodaj-period,
+#dodaj-raspon,
+#iscrtaj-histogram {
+    display: inline-block;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    border: none;
+    border-radius: 4px;
+    background-color: #0077cc;
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+#dodaj-period:hover,
+#dodaj-raspon:hover,
+#iscrtaj-histogram:hover {
+    background-color: #005fa3;
+}
+
+

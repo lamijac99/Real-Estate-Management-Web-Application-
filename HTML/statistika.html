@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../Style/statistika.css">
     <title>Statistika Nekretnina</title>
     
 </head>
@@ -14,6 +15,7 @@
     <main>
         <section id="filter-sekcija">
             <h2>Izaberite kriterije za filtriranje</h2>
+            <p>*nije nužno ispuniti sve kriterije</p>
             <form id="filter-form">
                 <label for="tip_nekretnine">Tip nekretnine:</label>
                 <select id="tip_nekretnine" name="tip_nekretnine">
@@ -44,6 +46,42 @@
             <p id="rezultati">Odaberite kriterije i kliknite na dugme za izračunavanje.</p>
         </section>
 
+        <section id="moje-nekretnine-sekcija">
+            <h2>Nekretnine na kojim je korisnik ostavio komentar</h2>
+            <label for="korisnik">Izaberite korisnika:</label>
+            <select id="korisnik" name="korisnik">
+                <option value="">-- Izaberite korisnika --</option>
+                <option value="1">Neko (username1)</option>
+                <option value="2">Neko2 (username2)</option>
+                <option value="3">Treci (username3)</option>
+                <option value="4">Cetvrti (username4)</option>
+            </select>
+            <button type="button" id="prikaziNekretnineBtn">Prikaži nekretnine</button>
+            <div id="mojeNekretnineRezultatiElement"></div>
+        </section>
+        <section id="histogram-sekcija">
+            <h2>Unesite periode i cjenovne raspon</h2>
+            <div>
+                <h3>Periodi</h3>
+                <div id="periodi-inputs">
+                    <input type="date" placeholder="Od datuma" class="period-od" />
+                    <input type="date" placeholder="Do datuma" class="period-do" />
+                </div>
+                <button id="dodaj-period">Dodaj period</button>
+            </div>
+        
+            <div>
+                <h3>Cjenovni rasponi</h3>
+                <div id="rasponi-cijena-inputs">
+                    <input type="number" placeholder="Od cijene" class="raspon-cijena-od" />
+                    <input type="number" placeholder="Do cijene" class="raspon-cijena-do" />
+                </div>
+                <button id="dodaj-raspon">Dodaj cjenovni raspon</button><br></br>
+                <button id="iscrtaj-histogram">Iscrtaj histogram</button>
+            </div>        
+           
+            <canvas id="histogram-canvas" width="400" height="200"></canvas>
+        </section>
     </main>
     <script src="../Scripts/SpisakNekretnina.js"></script>
     <script src="../Scripts/StatistikaNekretnina.js"></script>

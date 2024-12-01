@@ -221,6 +221,145 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     
+    //sekcija za korisnikove upite
+
+    prikaziNekretnineBtn.addEventListener("click", () => {
+        const korisnikId = parseInt(document.getElementById("korisnik").value);
+        if (isNaN(korisnikId)) {
+            mojeNekretnineRezultatiElement.textContent = "Molimo vas da izaberete korisnika.";
+            return;
+        }
+
+        const korisnik = listaKorisnika.find(k => k.id === korisnikId);
+        if (!korisnik) {
+            mojeNekretnineRezultatiElement.textContent = "Korisnik nije pronađen.";
+            return;
+        }
+
+        const instancaStatistika = StatistikaNekretnina();
+        instancaStatistika.init(listaNekretnina, listaKorisnika);
+
+        const mojeNekretnine = instancaStatistika.mojeNekretnine(korisnik);
+        
+        if (mojeNekretnine.length === 0) {
+            mojeNekretnineRezultatiElement.textContent = "Korisnik nema komentare na nekretninama.";
+        } else {
+            mojeNekretnineRezultatiElement.innerHTML = "<h3>Nekretnine komentara korisnika:</h3>";
+            mojeNekretnine.forEach(nekretnina => {
+                const nekretninaElement = document.createElement("div");
+                nekretninaElement.textContent = `Naziv: ${nekretnina.naziv}, Tip: ${nekretnina.tip_nekretnine}, Cijena: ${nekretnina.cijena} BAM`;
+                mojeNekretnineRezultatiElement.appendChild(nekretninaElement);
+            });
+        }
+    });
+
+    //sekcija za histogram
+
+    const histogramCanvas = document.getElementById("histogram-canvas");
+    const ctx = histogramCanvas.getContext("2d");
+
+    document.getElementById("dodaj-period").addEventListener("click", () => {
+        const periodiInputs = document.getElementById("periodi-inputs");
+        const noviInput = document.createElement("div");
+        noviInput.innerHTML = `
+            <input type="date" placeholder="Od datuma" class="period-od" />
+            <input type="date" placeholder="Do datuma" class="period-do" />
+        `;
+        periodiInputs.appendChild(noviInput);
+    });
+
+    document.getElementById("dodaj-raspon").addEventListener("click", () => {
+        const rasponiCijenaInputs = document.getElementById("rasponi-cijena-inputs");
+        const noviInput = document.createElement("div");
+        noviInput.innerHTML = `
+            <input type="number" placeholder="Od cijene" class="raspon-cijena-od" />
+            <input type="number" placeholder="Do cijene" class="raspon-cijena-do" />
+        `;
+        rasponiCijenaInputs.appendChild(noviInput);
+    });
+
+    document.getElementById("iscrtaj-histogram").addEventListener("click", () => {
+        const periodi = [];
+        const periodOdElements = document.querySelectorAll(".period-od");
+        const periodDoElements = document.querySelectorAll(".period-do");
+        for (let i = 0; i < periodOdElements.length; i++) {
+            const od = periodOdElements[i].value;
+            const do_ = periodDoElements[i].value;
+            if (od && do_) {
+                periodi.push({ od: new Date(od), do: new Date(do_) });
+            }
+        }
+
+        const rasponiCijena = [];
+        const rasponOdElements = document.querySelectorAll(".raspon-cijena-od");
+        const rasponDoElements = document.querySelectorAll(".raspon-cijena-do");
+        for (let i = 0; i < rasponOdElements.length; i++) {
+            const od = parseFloat(rasponOdElements[i].value);
+            const do_ = parseFloat(rasponDoElements[i].value);
+            if (!isNaN(od) && !isNaN(do_) && od <= do_) {
+                rasponiCijena.push({ od, do: do_ });
+            }
+        }
+
+        if (periodi.length === 0 || rasponiCijena.length === 0) {
+            alert("Molimo vas da unesete barem jedan period i jedan cjenovni raspon.");
+            return;
+        }
+
+        const instancaStatistika = StatistikaNekretnina();
+        instancaStatistika.init(listaNekretnina, listaKorisnika);
+
+        const histogramData = instancaStatistika.histogramCijena(periodi, rasponiCijena);
+
+
+const groupedData = periodi.map((_, periodIndex) => {
+    return histogramData.filter(item => item.indeksPerioda === periodIndex);
+});
+
+
+groupedData.forEach((data, periodIndex) => {
+    const labels = rasponiCijena.map((_, index) => `R${index}`);
+    const dataForPeriod = {
+        labels: labels,
+        datasets: [{
+            label: `Period ${periodIndex + 1}`,
+            data: data.map(item => item.brojNekretnina),
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            borderColor: 'rgba(75, 192, 192, 1)',
+            borderWidth: 1
+        }]
+    };
+
+    const canvas = document.createElement('canvas');
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: dataForPeriod,
+        options: {
+            responsive: true,
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Cjenovni raspon'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Broj nekretnina'
+                    }
+                }
+            }
+        }
+    });
+});
+
+});
+
+
 
 
 });
