@@ -436,7 +436,7 @@ let kriterij1 = {
      
      let outlier = instancaStatistika.outlier(kriterij1,nazivSvojstva);
  
-     if (outlier === null ) {
+     if (!outlier ) {
          rezultatiElement1.textContent = "Nema nekretnina koje odgovaraju zadanim kriterijima.";
      } else {
          rezultatiElement1.textContent = `Imamo sljedeci outlier: ${outlier.naziv} .`;

@@ -73,31 +73,6 @@
             <button type="button" id="prikaziNekretnineBtn">Prikaži nekretnine</button>
             <div id="mojeNekretnineRezultatiElement"></div>
         </section>
-        <section id="histogram-sekcija">
-            <h2>Unesite periode i cjenovne raspon</h2>
-            <div>
-                <h3>Periodi</h3>
-                <div id="periodi-inputs">
-                    <input type="number" placeholder="Od godine" class="period-od" min="1900" max="2100" />
-                    <input type="number" placeholder="Do godine" class="period-do" min="1900" max="2100" />
-                </div>
-                
-                <button id="dodaj-period">Dodaj period</button>
-            </div>
-        
-            <div>
-                <h3>Cjenovni rasponi</h3>
-                <div id="rasponi-cijena-inputs">
-                    <input type="number" placeholder="Od cijene" class="raspon-cijena-od" />
-                    <input type="number" placeholder="Do cijene" class="raspon-cijena-do" />
-                </div>
-                <button id="dodaj-raspon">Dodaj cjenovni raspon</button><br></br>
-                <button id="iscrtaj-histogram">Iscrtaj histogram</button>
-                <button id="refresh-histogram">Resetuj Histogram</button>
-            </div>        
-           
-            <canvas id="histogram-canvas" width="400" height="200"></canvas>
-        </section>
 
         <section id="rezultati-sekcija">
             <h2>Outlier</h2>
@@ -157,6 +132,34 @@
                 <p id="rezultati1">Odaberite kriterije i kliknite na dugme za izračunavanje.</p>
             </section>
         </section>
+
+        <section id="histogram-sekcija">
+            <h2>Unesite periode i cjenovne raspon</h2>
+            <div>
+                <h3>Periodi</h3>
+                <div id="periodi-inputs">
+                    <input type="number" placeholder="Od godine" class="period-od" min="1900" max="2100" />
+                    <input type="number" placeholder="Do godine" class="period-do" min="1900" max="2100" />
+                </div>
+                
+                <button id="dodaj-period">Dodaj period</button>
+            </div>
+        
+            <div>
+                <h3>Cjenovni rasponi</h3>
+                <div id="rasponi-cijena-inputs">
+                    <input type="number" placeholder="Od cijene" class="raspon-cijena-od" />
+                    <input type="number" placeholder="Do cijene" class="raspon-cijena-do" />
+                </div>
+                <button id="dodaj-raspon">Dodaj cjenovni raspon</button><br></br>
+                <button id="iscrtaj-histogram">Iscrtaj histogram</button>
+                <button id="refresh-histogram">Resetuj Histogram</button>
+            </div>        
+           
+            <canvas id="histogram-canvas" width="400" height="200"></canvas>
+        </section>
+
+      
     </main>
     <script src="../Scripts/SpisakNekretnina.js"></script>
     <script src="../Scripts/StatistikaNekretnina.js"></script>
