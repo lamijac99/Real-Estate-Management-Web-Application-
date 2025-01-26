@@ -184,31 +184,36 @@ app.get('/nekretnine/top5', async (req, res) => {
   }
 
   try {
-      const data = await fs.readFile(path.join(__dirname, 'data', 'nekretnine.json'), 'utf-8');
-      const nekretnine = JSON.parse(data);
+      
+      const nekretnine = await Nekretnina.findAll({
+          where: Sequelize.where(
+              Sequelize.fn('LOWER', Sequelize.col('lokacija')), 
+              Sequelize.fn('LOWER', lokacija) 
+          ),
+          order: [['datum_objave', 'DESC']], 
+          limit: 5 
+      });
 
-      const filtriraneNekretnine = nekretnine.filter(n => {
-        //console.log(`Poredjenje: ${n.lokacija.toLowerCase()} === ${lokacija.toLowerCase()}`);  
-        return n.lokacija.toLowerCase() === lokacija.toLowerCase();
-    });
-
-      if (filtriraneNekretnine.length === 0) {
+      if (nekretnine.length === 0) {
           return res.status(404).json({ greska: 'Nema nekretnina na toj lokaciji' });
       }
 
-      filtriraneNekretnine.sort((a, b) => {
-          const dateA = moment(a.datum_objave, 'DD.MM.YYYY.');
-          const dateB = moment(b.datum_objave, 'DD.MM.YYYY.');
-          return dateB - dateA;  
-      });
+      
+      const rezultat = nekretnine.map(n => ({
+          id: n.id,
+          lokacija: n.lokacija,
+          cijena: n.cijena,
+          kvadratura: n.kvadratura,
+          opis: n.opis,
+          datum_objave: n.datum_objave
+      }));
 
-    
-      const top5 = filtriraneNekretnine.slice(0, 5);
-      res.status(200).json(top5);
+      res.status(200).json(rezultat);
   } catch (error) {
-      console.error('Greška pri učitavanju nekretnina:', error);
+      console.error('Greška pri dohvaćanju nekretnina:', error);
       res.status(500).json({ greska: 'Greška na serveru' });
-  }});
+  }
+});
 
 
 app.post('/logout', (req, res) => {
@@ -320,7 +325,7 @@ app.get('/upiti/moji', async (req, res) => {
   }
 
   try {
-    // Prvo, pronađi korisnika u bazi prema sesiji
+   
     const loggedInUser = await Korisnik.findOne({
       where: { username: req.session.username }
     });
@@ -329,7 +334,7 @@ app.get('/upiti/moji', async (req, res) => {
       return res.status(401).json({ greska: 'Neautorizovan pristup' });
     }
 
-    // Dohvati sve upite korisnika
+   
     const upiti = await Upit.findAll({
       where: { korisnik_id: loggedInUser.id },
       include: {
@@ -350,7 +355,7 @@ app.get('/upiti/moji', async (req, res) => {
       naziv_nekretnine: upit.Nekretnina.naziv  // 
     }));
 
-    // Vrati sve korisnikove upite
+    // 
     return res.status(200).json(korisnikoviUpiti);
   } catch (error) {
     console.error('Greška prilikom dohvaćanja korisnikovih upita:', error);
@@ -402,7 +407,10 @@ app.put('/korisnik', async (req, res) => {
 
 app.get('/nekretnine', async (req, res) => {
   try {
-    const nekretnineData = await readJsonFile('nekretnine');
+    
+    const nekretnineData = await Nekretnina.findAll();
+
+   
     res.json(nekretnineData);
   } catch (error) {
     console.error('Error fetching properties data:', error);
@@ -414,31 +422,34 @@ app.get('/nekretnine', async (req, res) => {
 //1.  peta ruta
 app.get('/nekretnina/:id', async (req, res) => {
   try {
-   
+    
     const nekretninaId = parseInt(req.params.id);
 
-    const nekretnine = await readJsonFile('nekretnine');
-
-    const nekretnina = nekretnine.find(n => n.id === nekretninaId);
+    
+    const nekretnina = await Nekretnina.findOne({
+      where: { id: nekretninaId },
+      include: {
+        model: Upit, 
+        as: 'upiti', 
+        attributes: ['korisnik_id', 'tekst_upita'], 
+        limit: 3,
+        order: [['id', 'DESC']] 
+      }
+    });
 
     if (!nekretnina) {
+     
       return res.status(404).json({ greska: `Nekretnina sa id-em ${nekretninaId} nije pronađena.` });
     }
 
-    const posljednjaTriUpita = nekretnina.upiti.slice(-3);
-
+    
     const detaljiNekretnine = {
-      id: nekretnina.id, // 
-      naziv: nekretnina.naziv, // 
-      tip_nekretnine: nekretnina.tip_nekretnine, // 
-      lokacija: nekretnina.lokacija, // 
-      cijena: nekretnina.cijena, // 
-      kvadratura: nekretnina.kvadratura, // 
-      tip_grijanja: nekretnina.tip_grijanja, // 
-      godina_izgradnje: nekretnina.godina_izgradnje, // 
-      datum_objave: nekretnina.datum_objave, // 
-      opis: nekretnina.opis, // 
-      upiti: posljednjaTriUpita // 
+      id: nekretnina.id,
+      lokacija: nekretnina.lokacija,
+      cijena: nekretnina.cijena,
+      kvadratura: nekretnina.kvadratura,
+      opis: nekretnina.opis,
+      upiti: nekretnina.upiti 
     };
 
     return res.status(200).json(detaljiNekretnine);
@@ -448,39 +459,42 @@ app.get('/nekretnina/:id', async (req, res) => {
   }
 });
 
+
 // 1. sesta ruta
 app.get('/next/upiti/nekretnina/:id', async (req, res) => {
   try {
+    
     const nekretninaId = parseInt(req.params.id);
     const page = parseInt(req.query.page);
 
+    
     if (isNaN(page) || page < 1) {
       return res.status(400).json({ greska: "Pogrešan parametar 'page'. Mora biti broj >= 1." });
     }
-   // console.log("Ovdje smo1");
-    const nekretnine = await readJsonFile('nekretnine');
-   // console.log("Ovdje smo2");
-    const nekretnina = nekretnine.find(n => n.id === nekretninaId);
-   // console.log("Ovdje smo3");
+
+    
+    const nekretnina = await Nekretnina.findByPk(nekretninaId, {
+      include: {
+        model: Upit,
+        as: 'upiti', // 
+        attributes: ['korisnik_id', 'tekst_upita'],  
+        order: [['id', 'DESC']], 
+        limit: 3, 
+        offset: (page ) * 3, 
+      }
+    });
+
     if (!nekretnina) {
       return res.status(404).json({ greska: `Nekretnina sa id-em ${nekretninaId} nije pronađena.` });
     }
-   // console.log("Ovdje smo4");
-    const sviUpiti = [...nekretnina.upiti].reverse();
-   // console.log("Ovdje smo");
-    console.log(upiti);
 
-    const itemsPerPage = 3;
-    const startIndex = page * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
+    const upiti = nekretnina.upiti;
 
-    const upitiZaStranicu = sviUpiti.slice(startIndex, endIndex);
-
-    if (upitiZaStranicu.length === 0) {
+    if (upiti.length === 0) {
       return res.status(404).json([]);
     }
 
-    const odgovor = upitiZaStranicu.map(upit => ({
+    const odgovor = upiti.map(upit => ({
       korisnik_id: upit.korisnik_id,
       tekst_upita: upit.tekst_upita
     }));
