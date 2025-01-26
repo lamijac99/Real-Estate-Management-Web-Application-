@@ -15,7 +15,6 @@ iframe {
   height: 50px;
 }
 
-/* Stil za div #osnovno */
 #osnovno {
   text-align: left;
   border: 1px solid #000;
@@ -75,29 +74,25 @@ iframe {
   background-color: white;
 }
 
-/* Uklonite postojeće medijske upite koji skrivaju carousel */
 
-/* Carousel container */
 .carousel-container {
-  position: relative; /* This ensures positioning of the navigation buttons */
+  position: relative; 
  
-  height: 100%; /* Set this to a specific height if needed */
-  margin-left: 80px; /* Margin */
-  box-sizing: border-box; /* Ovdje dodaj box-sizing */
-  overflow: hidden; /* Dodaj overflow hidden */
+  height: 100%; 
+  margin-left: 80px; 
+  box-sizing: border-box; 
+  overflow: hidden; 
 }
 
-/* Carousel content */
 .carousel {
   display: flex;
   overflow: hidden;
   position: relative;
 }
 
-/* Navigation buttons */
 .carousel-nav {
   position: absolute;
-  bottom: 10px;  /* Position 10px from the bottom of the carousel */
+  bottom: 10px;  
   left: 0;
   right: 0;
   display: flex;
@@ -105,9 +100,8 @@ iframe {
   padding: 0 20px;
 }
 
-/* Style for the buttons */
 .carousel-nav button {
-  background-color: rgba(0, 0, 0, 0.5); /* Dark background */
+  background-color: rgba(0, 0, 0, 0.5); 
   color: white;
   border: none;
   padding: 10px 20px;
@@ -117,4 +111,33 @@ iframe {
 
 .carousel-nav button:hover {
   background-color: rgba(0, 0, 0, 0.8);
+}
+
+#prikaz-lokacije {
+  margin-top: 20px;
+}
+
+#prikaz-lokacije-link {
+  color: #007BFF;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#top5-nekretnine {
+  margin-top: 15px;
+  border: 1px solid #ddd;
+  padding: 10px;
+  border-radius: 5px;
+  background-color: #f9f9f9;
+}
+
+#top5-nekretnine ul {
+  list-style: none;
+  padding: 0;
+}
+
+#top5-nekretnine li {
+  margin-bottom: 10px;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 10px;
 }

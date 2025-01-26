@@ -10,13 +10,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentPage = 0;
     let totalUpiti = 0;
     let allUpitiLoaded = false;
-    let upitiArray = [];  // Varijabla koja pohranjuje sve upite
+    let upitiArray = [];
 
-    // Pozivanje API-ja za dobavljanje detalja o nekretnini
+    // Dohvaćanje detalja nekretnine
     fetch(`/nekretnina/${nekretninaId}`)
         .then(response => response.json())
         .then(data => {
-            // Popunjavanje detalja o nekretnini
             document.getElementById('slika-nekretnine').src = `../Resources/${data.id}.jpg`;
             document.getElementById('naziv-nekretnine').innerHTML = `<strong>Naziv:</strong> ${data.naziv}`;
             document.getElementById('kvadratura-nekretnine').innerHTML = `<strong>Kvadratura:</strong> ${data.kvadratura} m²`;
@@ -30,35 +29,28 @@ document.addEventListener('DOMContentLoaded', () => {
             const upitiCarousel = document.getElementById('upiti-carousel');
             if (data.upiti && data.upiti.length > 0) {
                 totalUpiti = data.upiti.length;
-                // Pohranjujemo sve upite u varijablu
                 upitiArray = data.upiti;
-                // Učitaj prvih 3 upita
-                loadUpiti(0, 3);
+                loadUpiti(0, 3); // Učitaj prvih 3 upita
             } else {
                 upitiCarousel.innerHTML = "<p>Nemate upita za ovu nekretninu.</p>";
             }
 
-            // Inicijalizacija carousela
             let trenutniIndex = 0;
 
             function prikaziElement(index) {
                 const upitiCarousel = document.getElementById('upiti-carousel');
-                const upitDivs = upitiCarousel.getElementsByClassName('upit'); // Ažurirani popis svih upita u DOM-u
+                const upitDivs = upitiCarousel.getElementsByClassName('upit');
                 Array.from(upitDivs).forEach((upit, i) => {
                     upit.style.display = (i === index) ? 'block' : 'none';
                 });
-               
             }
 
             function sljedeci() {
                 trenutniIndex = (trenutniIndex + 1) % upitiArray.length;
                 prikaziElement(trenutniIndex);
-
-                // Ako smo došli do zadnjeg upita, pozivamo loadNextUpiti da doda nove
                 if (trenutniIndex === upitiArray.length - 1 && !allUpitiLoaded) {
                     loadNextUpiti();
                 }
-                
             }
 
             function prethodni() {
@@ -69,10 +61,8 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelector('.carousel-nav .next').addEventListener('click', sljedeci);
             document.querySelector('.carousel-nav .prev').addEventListener('click', prethodni);
 
-            // Prikazivanje prvog upita
             prikaziElement(trenutniIndex);
 
-            // Funkcija za učitavanje upita u carousel
             function loadUpiti(startIndex, endIndex) {
                 const upitiCarousel = document.getElementById('upiti-carousel');
                 upitiArray.slice(startIndex, endIndex).forEach(upit => {
@@ -85,11 +75,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                     upitiCarousel.appendChild(divUpit);
                 });
-             
-
             }
 
-            // Funkcija za učitavanje sljedeće stranice upita
             function loadNextUpiti() {
                 if (allUpitiLoaded) return;
 
@@ -101,13 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             return;
                         }
 
-                        // Povećaj stranicu
                         currentPage++;
-
-                        // Dodaj nove upite u varijablu
                         upitiArray.push(...newUpiti);
-
-                        // Učitaj nove upite u carousel
                         loadUpiti(currentPage * 3, (currentPage + 1) * 3);
                     })
                     .catch(error => console.error("Greška pri učitavanju sljedećih upita:", error));
@@ -115,7 +97,45 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         .catch(error => {
             console.error("Greška pri dohvaćanju detalja nekretnine:", error);
-            const detaljiDiv = document.getElementById('detalji');
-            detaljiDiv.innerHTML = "<p>Greška pri učitavanju podataka. Pokušajte ponovo kasnije.</p>";
+            document.getElementById('detalji').innerHTML = "<p>Greška pri učitavanju podataka. Pokušajte ponovo kasnije.</p>";
         });
+
+    // Funkcionalnost za prikaz top 5 nekretnina na lokaciji
+    document.getElementById('prikaz-lokacije-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        const lokacija = document.getElementById('lokacija-nekretnine').textContent.split(': ')[1]; // Dohvata lokaciju
+        const top5Container = document.getElementById('top5-nekretnine');
+    
+        if (!lokacija) {
+            alert("Lokacija nije dostupna.");
+            return;
+        }
+    
+        fetch(`/nekretnine/top5?lokacija=${encodeURIComponent(lokacija)}`)
+            .then(response => response.json())
+            .then(top5Nekretnine => {
+                if (top5Nekretnine.length === 0) {
+                    top5Container.innerHTML = `<p>Nema nekretnina za prikaz na odabranoj lokaciji.</p>`;
+                    return;
+                }
+    
+                top5Container.innerHTML = '<h4>Top 5 nekretnina na lokaciji:</h4>';
+                const lista = document.createElement('ul');
+                top5Nekretnine.forEach(nekretnina => {
+                    const item = document.createElement('li');
+                    item.innerHTML = `
+                        <p><strong>${nekretnina.naziv}</strong> - ${nekretnina.cijena} KM</p>
+                        <p>Kvadratura: ${nekretnina.kvadratura} m²</p>
+                        <p>Datum objave: ${nekretnina.datum_objave}</p>
+                    `;
+                    lista.appendChild(item);
+                });
+                top5Container.appendChild(lista);
+            })
+            .catch(error => {
+                console.error("Greška pri dohvaćanju top 5 nekretnina:", error);
+                top5Container.innerHTML = `<p>Greška pri dohvaćanju nekretnina. Pokušajte ponovo kasnije.</p>`;
+            });
+    });
+    
 });

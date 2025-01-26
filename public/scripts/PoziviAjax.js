@@ -222,7 +222,21 @@ const PoziviAjax = (() => {
     }
 
     
-    
+    function impl_getTop5Nekretnina(lokacija, fnCallback) {
+        const url = `/nekretnine/top5?lokacija=${encodeURIComponent(lokacija)}`;
+                ajaxRequest('GET', url, null, (error, data) => {
+            if (error) {
+                fnCallback(error, null);
+            } else {
+                try {
+                    const topNekretnine = JSON.parse(data);
+                    fnCallback(null, topNekretnine);
+                } catch (parseError) {
+                    fnCallback(parseError, null);
+                }
+            }
+        });
+    }
 
     return {
         postLogin: impl_postLogin,
@@ -232,6 +246,7 @@ const PoziviAjax = (() => {
         postUpit: impl_postUpit,
         getNekretnine: impl_getNekretnine,
         getMojiUpiti: impl_getMojiUpiti,
+        getTop5Nekretnina: impl_getTop5Nekretnina,
         getNekretnina: impl_getNekretnina
 
     };
