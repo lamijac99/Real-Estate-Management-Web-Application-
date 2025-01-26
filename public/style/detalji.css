@@ -76,28 +76,30 @@ iframe {
 
 
 .carousel-container {
-  position: relative; 
- 
-  height: 100%; 
-  margin-left: 80px; 
-  box-sizing: border-box; 
+  position: relative;
+  width: 80%; /* Postavi širinu na 80% ekrana, možeš promeniti vrednost po želji */
+  margin: 0 auto; /* Centriraj container */
   overflow: hidden; 
+  height: 100%; 
+  box-sizing: border-box; 
 }
 
 .carousel {
   display: flex;
+  justify-content: center; /* Centriraj upite */
   overflow: hidden;
   position: relative;
 }
 
 .carousel-nav {
   position: absolute;
-  bottom: 10px;  
+  top: 50%; /* Postavi dugmadi na sredinu vertikalno */
   left: 0;
   right: 0;
   display: flex;
   justify-content: space-between;
   padding: 0 20px;
+  transform: translateY(-50%); /* Pomeri dugmadi tačno u sredinu */
 }
 
 .carousel-nav button {
@@ -113,8 +115,12 @@ iframe {
   background-color: rgba(0, 0, 0, 0.8);
 }
 
+
 #prikaz-lokacije {
   margin-top: 20px;
+  margin-bottom: 20px;
+  margin-left: 20px;
+  margin-right: 20px;
 }
 
 #prikaz-lokacije-link {
