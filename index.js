@@ -265,98 +265,49 @@ app.get('/korisnik', async (req, res) => {
 });
 
 //1. kod za trecu rutu
-let upiti = [];
-
-async function initializeUpiti() {
-  try {
-   
-    const nekretnine = await readJsonFile('nekretnine');
-
-   
-    nekretnine.forEach(nekretnina => {
-      nekretnina.upiti.forEach(upit => {
-        const existing = upiti.find(u => u.korisnik_id === upit.korisnik_id && u.nekretnina_id === nekretnina.id);
-        if (existing) {
-          existing.upiti.push({ datum: upit.datum, tekst_upita: upit.tekst_upita });
-        } else {
-          upiti.push({
-            korisnik_id: upit.korisnik_id,
-            nekretnina_id: nekretnina.id,
-            upiti: [{ datum: upit.datum, tekst_upita: upit.tekst_upita }]
-          });
-        }
-      });
-    });
-
-   // console.log('Upiti su uspješno inicijalizirani:', upiti);  //IZBRISAT LOGOVE SAMO PROVJERA
-  } catch (error) {
-   // console.error('Greška prilikom inicijalizacije upita:', error);
-  }
-}
-
-initializeUpiti();
-
-
-function logQuery(korisnik_id, nekretnina_id) {
-  const existingQuery = upiti.find(query => query.korisnik_id === korisnik_id && query.nekretnina_id === nekretnina_id);
-  
-  if (existingQuery) {
-    if (existingQuery.upiti.length >= 3) {
-      return { error: "Previše upita za istu nekretninu." };
-    } else {
-      existingQuery.upiti.push({ datum: new Date(), tekst_upita: "Upit tekst" });
-    }
-  } else {
-    upiti.push({
-      korisnik_id,
-      nekretnina_id,
-      upiti: [{ datum: new Date(), tekst_upita: "Upit tekst" }]
-    });
-  }
-
-  return { success: true };
-}
-
-// 1. treca ruta ispravka
-
 app.post('/upit', async (req, res) => {
-  
+  // Provjeravamo da li je korisnik autentifikovan
   if (!req.session.username) {
     return res.status(401).json({ greska: 'Neautorizovan pristup' });
   }
 
-  const { nekretnina_id, tekst_upita } = req.body; 
-   const users = await readJsonFile('korisnici');
-   const loggedInUser = users.find((user) => user.username === req.session.username);
-  const result = logQuery(loggedInUser.id, nekretnina_id);
-  if (result.error) {
-    return res.status(429).json({ greska: result.error });
-  }
-
+  const { nekretnina_id, tekst_upita } = req.body;
 
   try {
-    const users = await readJsonFile('korisnici');
+    const loggedInUser = await Korisnik.findOne({ where: { username: req.session.username } });
 
-    const nekretnine = await readJsonFile('nekretnine');
+    if (!loggedInUser) {
+      return res.status(401).json({ greska: 'Korisnik nije pronađen' });
+    }
 
-    const loggedInUser = users.find((user) => user.username === req.session.username);
-
-    const nekretnina = nekretnine.find((property) => property.id === nekretnina_id);
+    const nekretnina = await Nekretnina.findByPk(nekretnina_id);
 
     if (!nekretnina) {
       return res.status(400).json({ greska: `Nekretnina sa id-em ${nekretnina_id} ne postoji` });
     }
 
-    nekretnina.upiti.push({
-      korisnik_id: loggedInUser.id,
-      tekst_upita: tekst_upita
+    // Provjera broja upita koje je korisnik već napravio za tu nekretninu
+    const brojUpita = await Upit.count({
+      where: {
+        korisnik_id: loggedInUser.id,
+        nekretnina_id: nekretnina_id,
+      },
     });
 
-    await saveJsonFile('nekretnine', nekretnine);
+    if (brojUpita >= 3) {
+      return res.status(429).json({ greska: 'Previše upita za istu nekretninu' });
+    }
+
+    // Dodavanje novog upita
+    await Upit.create({
+      korisnik_id: loggedInUser.id,
+      nekretnina_id: nekretnina_id,
+      tekst_upita: tekst_upita,
+    });
 
     res.status(200).json({ poruka: 'Upit je uspješno dodan' });
   } catch (error) {
-    console.error('Error processing query:', error);
+    console.error('Greška prilikom obrade upita:', error);
     res.status(500).json({ greska: 'Internal Server Error' });
   }
 });
@@ -364,43 +315,42 @@ app.post('/upit', async (req, res) => {
 
 //1.  cetvrta ruta
 app.get('/upiti/moji', async (req, res) => {
- 
   if (!req.session.username) {
     return res.status(401).json({ greska: 'Neautorizovan pristup' });
   }
 
   try {
-    
-    const users = await readJsonFile('korisnici');
-    const nekretnine = await readJsonFile('nekretnine');
-
-    
-    const loggedInUser = users.find(user => user.username === req.session.username);
+    // Prvo, pronađi korisnika u bazi prema sesiji
+    const loggedInUser = await Korisnik.findOne({
+      where: { username: req.session.username }
+    });
 
     if (!loggedInUser) {
       return res.status(401).json({ greska: 'Neautorizovan pristup' });
     }
 
-    
-    const korisnikoviUpiti = [];
-
-    nekretnine.forEach(nekretnina => {
-      nekretnina.upiti.forEach(upit => {
-        if (upit.korisnik_id === loggedInUser.id) {
-          korisnikoviUpiti.push({
-            id_nekretnine: nekretnina.id,
-            tekst_upita: upit.tekst_upita
-          });
-        }
-      });
+    // Dohvati sve upite korisnika
+    const upiti = await Upit.findAll({
+      where: { korisnik_id: loggedInUser.id },
+      include: {
+        model: Nekretnina,
+        attributes: ['id', 'naziv', 'lokacija'] 
+      }
     });
 
-    
-    if (korisnikoviUpiti.length === 0) {
+    if (upiti.length === 0) {
       return res.status(404).json([]); 
     }
 
-   
+    
+    const korisnikoviUpiti = upiti.map(upit => ({
+      id_nekretnine: upit.Nekretnina.id,
+      tekst_upita: upit.tekst_upita,
+      lokacija_nekretnine: upit.Nekretnina.lokacija, // 
+      naziv_nekretnine: upit.Nekretnina.naziv  // 
+    }));
+
+    // Vrati sve korisnikove upite
     return res.status(200).json(korisnikoviUpiti);
   } catch (error) {
     console.error('Greška prilikom dohvaćanja korisnikovih upita:', error);
