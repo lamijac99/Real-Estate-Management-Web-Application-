@@ -430,9 +430,7 @@ app.put('/korisnik', async (req, res) => {
   }
 });
 
-/*
-Returns all properties from the file.
-*/
+
 app.get('/nekretnine', async (req, res) => {
   try {
     const nekretnineData = await readJsonFile('nekretnine');
@@ -442,6 +440,48 @@ app.get('/nekretnine', async (req, res) => {
     res.status(500).json({ greska: 'Internal Server Error' });
   }
 });
+
+
+//1.  peta ruta
+app.get('/nekretnina/:id', async (req, res) => {
+  try {
+   
+    const nekretninaId = parseInt(req.params.id);
+
+    const nekretnine = await readJsonFile('nekretnine');
+
+    const nekretnina = nekretnine.find(n => n.id === nekretninaId);
+
+    if (!nekretnina) {
+      return res.status(404).json({ greska: `Nekretnina sa id-em ${nekretninaId} nije pronađena.` });
+    }
+
+    const posljednjaTriUpita = nekretnina.upiti.slice(-3);
+
+    const detaljiNekretnine = {
+      id: nekretnina.id,
+      lokacija: nekretnina.lokacija,
+      cijena: nekretnina.cijena,
+      kvadratura: nekretnina.kvadratura,
+      opis: nekretnina.opis,
+      upiti: posljednjaTriUpita
+
+      //dodati ostale karakteristike
+    };
+
+    return res.status(200).json(detaljiNekretnine);
+  } catch (error) {
+    console.error('Greška prilikom dohvaćanja detalja nekretnine:', error);
+    return res.status(500).json({ greska: 'Internal Server Error' });
+  }
+});
+
+
+
+
+
+
+
 
 /* ----------------- MARKETING ROUTES ----------------- */
 
