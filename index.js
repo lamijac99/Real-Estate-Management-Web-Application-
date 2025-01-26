@@ -818,6 +818,68 @@ app.get('/nekretnina/:id/interesovanja', async (req, res) => {
   }
 });
 
+app.post('/nekretnina/:id/ponuda', async (req, res) => {
+  const nekretninaId = parseInt(req.params.id);
+  const { tekst, ponudaCijene, datumPonude, idVezanePonude, odbijenaPonuda } = req.body;
+
+  const loggedInUser = req.session.username ? await Korisnik.findOne({ where: { username: req.session.username } }) : null;
+  
+  if (!loggedInUser) {
+    return res.status(401).json({ greska: 'Morate biti prijavljeni za slanje ponude.' });
+  }
+
+  try {
+    const nekretnina = await Nekretnina.findByPk(nekretninaId);
+    if (!nekretnina) {
+      return res.status(404).json({ greska: `Nekretnina sa id-em ${nekretninaId} nije pronađena.` });
+    }
+
+    if (idVezanePonude === null) {
+      const existingPonude = await nekretnina.getPonude();
+      const hasRejectedOffer = existingPonude.some(ponuda => ponuda.odbijenaPonuda === true);
+
+      if (hasRejectedOffer) {
+        return res.status(400).json({ greska: 'Ne možete dodavati novu ponudu na odbijenu ponudu.' });
+      }
+    } else {
+      const vezanaPonuda = await Ponuda.findByPk(idVezanePonude);
+      if (!vezanaPonuda) {
+        return res.status(404).json({ greska: `Ponuda sa id-em ${idVezanePonude} nije pronađena.` });
+      }
+
+      if (vezanaPonuda.odbijenaPonuda) {
+        return res.status(400).json({ greska: 'Ne možete dodavati novu ponudu na odbijenu ponudu.' });
+      }
+
+      if (vezanaPonuda.korisnik_id !== loggedInUser.id && !loggedInUser.admin) {
+        return res.status(403).json({ greska: 'Nemate pravo odgovarati na ovu ponudu.' });
+      }
+    }
+
+    const novaPonuda = await Ponuda.create({
+      tekst_upita: tekst,
+      cijenaPonude: ponudaCijene,
+      datumPonude: datumPonude,
+      odbijenaPonuda: odbijenaPonuda || false,
+      ponuda_id: idVezanePonude || null,
+      korisnik_id: loggedInUser.id,
+      nekretnina_id: nekretninaId,
+    });
+
+    
+    if (odbijenaPonuda) {
+      await Ponuda.update(
+        { odbijenaPonuda: true },
+        { where: { ponuda_id: idVezanePonude, odbijenaPonuda: false } }
+      );
+    }
+
+    res.status(201).json({ poruka: 'Ponuda uspješno kreirana!', ponuda: novaPonuda });
+  } catch (error) {
+    console.error('Greška prilikom kreiranja ponude:', error);
+    return res.status(500).json({ greska: 'Internal Server Error' });
+  }
+});
 
 
 
