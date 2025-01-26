@@ -476,6 +476,49 @@ app.get('/nekretnina/:id', async (req, res) => {
   }
 });
 
+// 1. sesta ruta
+app.get('/next/upiti/nekretnina/:id', async (req, res) => {
+  try {
+    const nekretninaId = parseInt(req.params.id);
+    const page = parseInt(req.query.page);
+
+    if (isNaN(page) || page < 1) {
+      return res.status(400).json({ greska: "Pogrešan parametar 'page'. Mora biti broj >= 1." });
+    }
+   // console.log("Ovdje smo1");
+    const nekretnine = await readJsonFile('nekretnine');
+   // console.log("Ovdje smo2");
+    const nekretnina = nekretnine.find(n => n.id === nekretninaId);
+   // console.log("Ovdje smo3");
+    if (!nekretnina) {
+      return res.status(404).json({ greska: `Nekretnina sa id-em ${nekretninaId} nije pronađena.` });
+    }
+   // console.log("Ovdje smo4");
+    const sviUpiti = [...nekretnina.upiti].reverse();
+   // console.log("Ovdje smo");
+    console.log(upiti);
+
+    const itemsPerPage = 3;
+    const startIndex = page * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+
+    const upitiZaStranicu = sviUpiti.slice(startIndex, endIndex);
+
+    if (upitiZaStranicu.length === 0) {
+      return res.status(404).json([]);
+    }
+
+    const odgovor = upitiZaStranicu.map(upit => ({
+      korisnik_id: upit.korisnik_id,
+      tekst_upita: upit.tekst_upita
+    }));
+
+    return res.status(200).json(odgovor);
+  } catch (error) {
+    console.error('Greška prilikom paginacije upita:', error);
+    return res.status(500).json({ greska: 'Internal Server Error' });
+  }
+});
 
 
 
