@@ -259,6 +259,7 @@ app.get('/korisnik', async (req, res) => {
       ime: user.ime,
       prezime: user.prezime,
       username: user.username,
+     
       // Do not include password for security reasons
     };
 

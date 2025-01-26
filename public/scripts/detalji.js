@@ -7,12 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    let currentPage = 0;
-    let totalUpiti = 0;
-    let allUpitiLoaded = false;
-    let upitiArray = [];
-
-    // Dohvaćanje detalja nekretnine
     fetch(`/nekretnina/${nekretninaId}`)
         .then(response => response.json())
         .then(data => {
@@ -26,79 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('datum-objave').innerHTML = `<strong>Datum objave oglasa:</strong> ${data.datum_objave}`;
             document.getElementById('opis-nekretnine').innerHTML = `<strong>Opis:</strong> ${data.opis}`;
 
-            const upitiCarousel = document.getElementById('upiti-carousel');
-            if (data.upiti && data.upiti.length > 0) {
-                totalUpiti = data.upiti.length;
-                upitiArray = data.upiti;
-                loadUpiti(0, 3); // Učitaj prvih 3 upita
-            } else {
-                upitiCarousel.innerHTML = "<p>Nemate upita za ovu nekretninu.</p>";
-            }
-
-            let trenutniIndex = 0;
-
-            function prikaziElement(index) {
-                const upitiCarousel = document.getElementById('upiti-carousel');
-                const upitDivs = upitiCarousel.getElementsByClassName('upit');
-                Array.from(upitDivs).forEach((upit, i) => {
-                    upit.style.display = (i === index) ? 'block' : 'none';
-                });
-            }
-
-            function sljedeci() {
-                trenutniIndex = (trenutniIndex + 1) % upitiArray.length;
-                prikaziElement(trenutniIndex);
-                if (trenutniIndex === upitiArray.length - 1 && !allUpitiLoaded) {
-                    loadNextUpiti();
-                }
-            }
-
-            function prethodni() {
-                trenutniIndex = (trenutniIndex - 1 + upitiArray.length) % upitiArray.length;
-                prikaziElement(trenutniIndex);
-            }
-
-            document.querySelector('.carousel-nav .next').addEventListener('click', sljedeci);
-            document.querySelector('.carousel-nav .prev').addEventListener('click', prethodni);
-
-            prikaziElement(trenutniIndex);
-
-            function loadUpiti(startIndex, endIndex) {
-                const upitiCarousel = document.getElementById('upiti-carousel');
-                upitiArray.slice(startIndex, endIndex).forEach(upit => {
-                    const divUpit = document.createElement('div');
-                    divUpit.classList.add('upit');
-                    divUpit.style.display = 'none';
-                    divUpit.innerHTML = `  
-                        <p><strong>Username:</strong> ${upit.korisnik_id}</p>
-                        <p>${upit.tekst_upita}</p>
-                    `;
-                    upitiCarousel.appendChild(divUpit);
-                });
-            }
-
-            function loadNextUpiti() {
-                if (allUpitiLoaded) return;
-
-                fetch(`/next/upiti/nekretnina/${nekretninaId}?page=${currentPage + 1}`)
-                    .then(response => response.json())
-                    .then(newUpiti => {
-                        if (newUpiti.length === 0) {
-                            allUpitiLoaded = true;
-                            return;
-                        }
-
-                        currentPage++;
-                        upitiArray.push(...newUpiti);
-                        loadUpiti(currentPage * 3, (currentPage + 1) * 3);
-                    })
-                    .catch(error => console.error("Greška pri učitavanju sljedećih upita:", error));
-            }
-
-            // Funkcionalnost za prikaz top 5 nekretnina na lokaciji
-          document.getElementById('lokacija-link').addEventListener('click', (e) => {
+            document.getElementById('lokacija-link').addEventListener('click', (e) => {
                 e.preventDefault();
-                const lokacija = data.lokacija;  // Direktno dohvaćanje iz data objekta
+                const lokacija = data.lokacija;
                 const top5Container = document.getElementById('top5-nekretnine');
         
                 if (!lokacija) {
@@ -132,10 +56,67 @@ document.addEventListener('DOMContentLoaded', () => {
                         top5Container.innerHTML = `<p>Greška pri dohvaćanju nekretnina. Pokušajte ponovo kasnije.</p>`;
                     });
             });
-
         })
         .catch(error => {
             console.error("Greška pri dohvaćanju detalja nekretnine:", error);
             document.getElementById('detalji').innerHTML = "<p>Greška pri učitavanju podataka. Pokušajte ponovo kasnije.</p>";
+        });
+
+    fetch(`/nekretnina/${nekretninaId}/interesovanja`)
+        .then(response => response.json())
+        .then(interesovanja => {
+            const interesovanjaCarousel = document.getElementById('upiti-carousel');
+            
+            if (interesovanja.length === 0) {
+                interesovanjaCarousel.innerHTML = "<p>Nemate interesovanja za ovu nekretninu.</p>";
+                return;
+            }
+
+            interesovanja.forEach(interesovanje => {
+                const divInteresovanje = document.createElement('div');
+                divInteresovanje.classList.add('interesovanje');
+                divInteresovanje.style.display = 'none';
+
+                let content = `
+                    <p><strong>ID:</strong> ${interesovanje.korisnik_id}</p>
+                    <p><strong>Korisnik:</strong> ${interesovanje.korisnik_ime} ${interesovanje.korisnik_prezime} (${interesovanje.korisnik_username})</p>
+                    <p><strong>Tip:</strong> ${interesovanje.tip}</p>
+                    <p><strong>Tekst:</strong> ${interesovanje.tekst_ponude}</p>
+                `;
+
+                if (interesovanje.tip === 'Zahtjev') {
+                    content += `<p><strong>Status:</strong> ${interesovanje.status || 'N/A'}</p>`;
+                    content += `<p><strong>Datum:</strong> ${interesovanje.datum || 'N/A'}</p>`;
+                } else if (interesovanje.tip === 'Ponuda') {
+                    content += `<p><strong>Status:</strong> ${interesovanje.status || 'N/A'}</p>`;
+                }
+
+                divInteresovanje.innerHTML = content;
+                interesovanjaCarousel.appendChild(divInteresovanje);
+            });
+
+            let currentIndex = 0;
+            const totalInteresovanja = interesovanja.length;
+            const allItems = document.querySelectorAll('.interesovanje');
+            allItems[currentIndex].style.display = 'block';
+
+            function nextItem() {
+                allItems[currentIndex].style.display = 'none';
+                currentIndex = (currentIndex + 1) % totalInteresovanja;
+                allItems[currentIndex].style.display = 'block';
+            }
+
+            function prevItem() {
+                allItems[currentIndex].style.display = 'none';
+                currentIndex = (currentIndex - 1 + totalInteresovanja) % totalInteresovanja;
+                allItems[currentIndex].style.display = 'block';
+            }
+
+            document.querySelector('.carousel-nav .next').addEventListener('click', nextItem);
+            document.querySelector('.carousel-nav .prev').addEventListener('click', prevItem);
+        })
+        .catch(error => {
+            console.error("Greška pri dohvaćanju interesovanja:", error);
+            document.getElementById('upiti-carousel').innerHTML = "<p>Greška pri učitavanju interesovanja. Pokušajte ponovo kasnije.</p>";
         });
 });
