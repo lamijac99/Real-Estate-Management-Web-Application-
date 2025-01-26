@@ -26,7 +26,6 @@ const sequelize = new Sequelize('wt24', 'root', 'password', {
   dialect: 'mysql',
 });
 
-// Testiranje veze sa bazom
 sequelize.authenticate()
   .then(() => {
     console.log('Veza sa bazom uspješna!');
@@ -113,6 +112,7 @@ const { Korisnik } = require('./models');
 const { Nekretnina } = require('./models');  //  
 const { Upit } = require('./models');  // 
 const { Zahtjev } = require('./models');
+const { Ponuda } =  require('./models');
 
 
 
@@ -584,10 +584,8 @@ app.post('/marketing/osvjezi/pretrage', async (req, res) => {
   const { nizNekretnina } = req.body || { nizNekretnina: [] };
 
   try {
-    // Read JSON 
     const preferencije = await readJsonFile('preferencije');
 
-    // Finding the needed objects based on id
     const promjene = nizNekretnina.map((id) => {
       const nekretninaData = preferencije.find((item) => item.id === id);
       return { id, pretrage: nekretninaData ? nekretninaData.pretrage : 0 };
@@ -724,6 +722,105 @@ app.put('/nekretnina/:id/zahtjev/:zid', async (req, res) => {
     res.status(500).json({ greska: 'Greška na serveru' });
   }
 });
+
+
+app.get('/nekretnina/:id/interesovanja', async (req, res) => {
+  const nekretninaId = parseInt(req.params.id);
+
+  try {
+   
+    const nekretnina = await Nekretnina.findByPk(nekretninaId, {
+      include: [
+        {
+          model: Zahtjev,
+          as: 'zahtjevi',  
+          include: [
+            {
+              model: Korisnik,
+              as: 'Korisnik',  
+              attributes: ['id', 'ime', 'prezime', 'username'],
+            }
+          ]
+        },
+        {
+          model: Upit,
+          as: 'upiti',  
+          include: [
+            {
+              model: Korisnik,
+              as: 'Korisnik',  
+              attributes: ['id', 'ime', 'prezime', 'username'],
+            }
+          ]
+        },
+        {
+          model: Ponuda,
+          as: 'ponude',  
+          include: [
+            {
+              model: Korisnik,
+              as: 'Korisnik',  
+              attributes: ['id', 'ime', 'prezime', 'username'],
+            }
+          ]
+        }
+      ]
+    });
+
+    if (!nekretnina) {
+      return res.status(404).json({ greska: `Nekretnina sa id-em ${nekretninaId} nije pronađena.` });
+    }
+
+    const loggedInUser = req.session.username ? await Korisnik.findOne({ where: { username: req.session.username } }) : null;
+    const isAdmin = loggedInUser && loggedInUser.admin;
+
+    const interesovanja = [
+      ...nekretnina.zahtjevi.map(zahtjev => {
+        return {
+          tip: 'Zahtjev',
+          korisnik_id: zahtjev.korisnik_id,
+          korisnik_ime: zahtjev.Korisnik.ime,
+          korisnik_prezime: zahtjev.Korisnik.prezime,
+          korisnik_username: zahtjev.Korisnik.username,
+          tekst_ponude: zahtjev.tekst_upita,
+          cijena: zahtjev.cijena
+        };
+      }),
+      ...nekretnina.upiti.map(upit => {
+        return {
+          tip: 'Upit',
+          korisnik_id: upit.korisnik_id,
+          korisnik_ime: upit.Korisnik.ime,
+          korisnik_prezime: upit.Korisnik.prezime,
+          korisnik_username: upit.Korisnik.username,
+          tekst_ponude: upit.tekst_upita,
+          cijena: upit.cijena
+        };
+      }),
+      ...nekretnina.ponude.map(ponuda => {
+        const isOwnOffer = loggedInUser && ponuda.korisnik_id === loggedInUser.id;
+        return {
+          tip: 'Ponuda',
+          korisnik_id: ponuda.korisnik_id,
+          korisnik_ime: ponuda.Korisnik.ime,
+          korisnik_prezime: ponuda.Korisnik.prezime,
+          korisnik_username: ponuda.Korisnik.username,
+          tekst_ponude: ponuda.tekst_upita,
+          cijena: isAdmin || isOwnOffer ? ponuda.cijenaPonude : undefined  
+        };
+      })
+    ];
+
+    res.status(200).json(interesovanja);
+  } catch (error) {
+    console.error('Greška prilikom dohvaćanja interesovanja:', error);
+    return res.status(500).json({ greska: 'Internal Server Error' });
+  }
+});
+
+
+
+
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
