@@ -166,7 +166,7 @@
       ]
     },
     {
-      "id": 1,
+      "id": 10,
       "tip_nekretnine": "Stan",
       "naziv": "Useljiv stan Sarajevo",
       "kvadratura": 58,
@@ -196,7 +196,7 @@
       "tip_grijanja": "plin",
       "lokacija": "Novo Sarajevo",
       "godina_izgradnje": 2019,
-      "datum_objave": "01.10.2023.",
+      "datum_objave": "26.01.2025.",
       "opis": "Sociis natoque penatibus.",
       "upiti": [
         {

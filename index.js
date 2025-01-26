@@ -72,10 +72,7 @@ async function saveJsonFile(filename, data) {
   }
 }
 
-/*
-Checks if the user exists and if the password is correct based on korisnici.json data. 
-If the data is correct, the username is saved in the session and a success message is sent.
-*/
+
 
 //   1.   MOJ KOD ZA PRVU RUTU
 const moment = require('moment');
@@ -155,9 +152,42 @@ app.post('/login', async (req, res) => {
   }
 });
 
-/*
-Delete everything from the session.
-*/
+//  1. kod za drugu rutu
+app.get('/nekretnine/top5', async (req, res) => {
+  const { lokacija } = req.query;
+
+  if (!lokacija) {
+      return res.status(400).json({ greska: 'Lokacija je obavezna' });
+  }
+
+  try {
+      const data = await fs.readFile(path.join(__dirname, 'data', 'nekretnine.json'), 'utf-8');
+      const nekretnine = JSON.parse(data);
+
+      const filtriraneNekretnine = nekretnine.filter(n => {
+        //console.log(`Poredjenje: ${n.lokacija.toLowerCase()} === ${lokacija.toLowerCase()}`);  
+        return n.lokacija.toLowerCase() === lokacija.toLowerCase();
+    });
+
+      if (filtriraneNekretnine.length === 0) {
+          return res.status(404).json({ greska: 'Nema nekretnina na toj lokaciji' });
+      }
+
+      filtriraneNekretnine.sort((a, b) => {
+          const dateA = moment(a.datum_objave, 'DD.MM.YYYY.');
+          const dateB = moment(b.datum_objave, 'DD.MM.YYYY.');
+          return dateB - dateA;  
+      });
+
+    
+      const top5 = filtriraneNekretnine.slice(0, 5);
+      res.status(200).json(top5);
+  } catch (error) {
+      console.error('Greška pri učitavanju nekretnina:', error);
+      res.status(500).json({ greska: 'Greška na serveru' });
+  }});
+
+
 app.post('/logout', (req, res) => {
   // Check if the user is authenticated
   if (!req.session.username) {
@@ -176,10 +206,7 @@ app.post('/logout', (req, res) => {
   });
 });
 
-/*
-Returns currently logged user data. First takes the username from the session and grabs other data
-from the .json file.
-*/
+
 app.get('/korisnik', async (req, res) => {
   // Check if the username is present in the session
   if (!req.session.username) {
