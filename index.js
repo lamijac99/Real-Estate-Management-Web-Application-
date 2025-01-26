@@ -245,44 +245,92 @@ app.get('/korisnik', async (req, res) => {
   }
 });
 
-/*
-Allows logged user to make a request for a property
-*/
+//1. kod za trecu rutu
+let upiti = [];
+
+async function initializeUpiti() {
+  try {
+   
+    const nekretnine = await readJsonFile('nekretnine');
+
+   
+    nekretnine.forEach(nekretnina => {
+      nekretnina.upiti.forEach(upit => {
+        const existing = upiti.find(u => u.korisnik_id === upit.korisnik_id && u.nekretnina_id === nekretnina.id);
+        if (existing) {
+          existing.upiti.push({ datum: upit.datum, tekst_upita: upit.tekst_upita });
+        } else {
+          upiti.push({
+            korisnik_id: upit.korisnik_id,
+            nekretnina_id: nekretnina.id,
+            upiti: [{ datum: upit.datum, tekst_upita: upit.tekst_upita }]
+          });
+        }
+      });
+    });
+
+   // console.log('Upiti su uspješno inicijalizirani:', upiti);  //IZBRISAT LOGOVE SAMO PROVJERA
+  } catch (error) {
+   // console.error('Greška prilikom inicijalizacije upita:', error);
+  }
+}
+
+initializeUpiti();
+
+
+function logQuery(korisnik_id, nekretnina_id) {
+  const existingQuery = upiti.find(query => query.korisnik_id === korisnik_id && query.nekretnina_id === nekretnina_id);
+  
+  if (existingQuery) {
+    if (existingQuery.upiti.length >= 3) {
+      return { error: "Previše upita za istu nekretninu." };
+    } else {
+      existingQuery.upiti.push({ datum: new Date(), tekst_upita: "Upit tekst" });
+    }
+  } else {
+    upiti.push({
+      korisnik_id,
+      nekretnina_id,
+      upiti: [{ datum: new Date(), tekst_upita: "Upit tekst" }]
+    });
+  }
+
+  return { success: true };
+}
+
 app.post('/upit', async (req, res) => {
-  // Check if the user is authenticated
-  if (!req.session.user) {
-    // User is not logged in
+  
+  if (!req.session.username) {
     return res.status(401).json({ greska: 'Neautorizovan pristup' });
   }
 
-  // Get data from the request body
-  const { nekretnina_id, tekst_upita } = req.body;
+  const { nekretnina_id, tekst_upita } = req.body; 
+   const users = await readJsonFile('korisnici');
+   const loggedInUser = users.find((user) => user.username === req.session.username);
+  const result = logQuery(loggedInUser.id, nekretnina_id);
+  if (result.error) {
+    return res.status(429).json({ greska: result.error });
+  }
+
 
   try {
-    // Read user data from the JSON file
     const users = await readJsonFile('korisnici');
 
-    // Read properties data from the JSON file
     const nekretnine = await readJsonFile('nekretnine');
 
-    // Find the user by username
-    const loggedInUser = users.find((user) => user.username === req.session.user.username);
+    const loggedInUser = users.find((user) => user.username === req.session.username);
 
-    // Check if the property with nekretnina_id exists
     const nekretnina = nekretnine.find((property) => property.id === nekretnina_id);
 
     if (!nekretnina) {
-      // Property not found
       return res.status(400).json({ greska: `Nekretnina sa id-em ${nekretnina_id} ne postoji` });
     }
 
-    // Add a new query to the property's queries array
     nekretnina.upiti.push({
       korisnik_id: loggedInUser.id,
       tekst_upita: tekst_upita
     });
 
-    // Save the updated properties data back to the JSON file
     await saveJsonFile('nekretnine', nekretnine);
 
     res.status(200).json({ poruka: 'Upit je uspješno dodan' });

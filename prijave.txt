@@ -7,3 +7,6 @@
 [2025-01-26 15:34:51] - username: "korisnik" - status: "neuspješno"
 [2025-01-26 15:34:52] - username: "korisnik" - status: "neuspješno"
 [2025-01-26 15:34:52] - username: "korisnik" - status: "neuspješno"
+[2025-01-26 16:03:52] - username: "korisnik" - status: "uspješno"
+[2025-01-26 16:05:14] - username: "korisnik" - status: "uspješno"
+[2025-01-26 16:06:10] - username: "korisnik" - status: "uspješno"
