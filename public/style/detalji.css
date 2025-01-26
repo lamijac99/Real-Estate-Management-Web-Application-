@@ -141,3 +141,13 @@ iframe {
   border-bottom: 1px solid #ccc;
   padding-bottom: 10px;
 }
+
+#lokacija-link {
+  color: blue;  
+  text-decoration: underline;  
+  cursor: pointer;  
+}
+
+#lokacija-link:hover {
+  color: darkblue;  
+}
