@@ -620,7 +620,111 @@ app.post('/marketing/osvjezi/klikovi', async (req, res) => {
   }
 });
 
-// Start server
+
+app.post('/nekretnina/:id/zahtjev', async (req, res) => {
+  if (!req.session.username) {
+    return res.status(401).json({ greska: 'Neautorizovan pristup' });
+  }
+
+  const { tekst, trazeniDatum } = req.body;
+  const nekretninaId = parseInt(req.params.id);
+
+  if (!tekst || !trazeniDatum) {
+    return res.status(400).json({ greska: 'Tekst i traženi datum su obavezni' });
+  }
+
+  const currentDate = new Date();
+  const requestedDate = new Date(trazeniDatum);
+
+  if (requestedDate < currentDate) {
+    return res.status(400).json({ greska: 'Traženi datum ne može biti u prošlosti' });
+  }
+
+  try {
+    const loggedInUser = await Korisnik.findOne({ where: { username: req.session.username } });
+
+    if (!loggedInUser) {
+      return res.status(401).json({ greska: 'Korisnik nije pronađen' });
+    }
+
+    const nekretnina = await Nekretnina.findByPk(nekretninaId);
+
+    if (!nekretnina) {
+      return res.status(400).json({ greska: `Nekretnina sa id-em ${nekretninaId} ne postoji` });
+    }
+
+    
+    const zahtjev = await Zahtjev.create({
+      tekst_upita: tekst,
+      trazeniDatum: requestedDate,
+      korisnik_id: loggedInUser.id,  
+      nekretnina_id: nekretninaId,    
+    });
+
+    res.status(201).json({
+      poruka: 'Zahtjev za pregled nekretnine je uspješno kreiran',
+      zahtjev,
+    });
+  } catch (error) {
+    console.error('Greška prilikom kreiranja zahtjeva:', error);
+    res.status(500).json({ greska: 'Greška na serveru' });
+  }
+});
+
+app.put('/nekretnina/:id/zahtjev/:zid', async (req, res) => {
+  if (!req.session.username) {
+    return res.status(401).json({ greska: 'Neautorizovan pristup' });
+  }
+
+  const { odobren, addToTekst } = req.body;
+  const zahtjevId = parseInt(req.params.zid);
+  const nekretninaId = parseInt(req.params.id);
+
+  if (typeof odobren !== 'boolean') {
+    return res.status(400).json({ greska: 'Odobren mora biti boolean' });
+  }
+
+  if (odobren === false && !addToTekst) {
+    return res.status(400).json({ greska: 'AddToTekst mora biti prisutan ako odobren nije true' });
+  }
+
+  try {
+    const loggedInUser = await Korisnik.findOne({ where: { username: req.session.username } });
+
+    if (!loggedInUser) {
+      return res.status(401).json({ greska: 'Korisnik nije pronađen' });
+    }
+
+    if (!loggedInUser.admin) {
+      return res.status(403).json({ greska: 'Samo admin može odgovoriti na zahtjev' });
+    }
+
+    const zahtjev = await Zahtjev.findOne({
+      where: {
+        id: zahtjevId,
+        nekretnina_id: nekretninaId,
+      },
+    });
+
+    if (!zahtjev) {
+      return res.status(404).json({ greska: 'Zahtjev nije pronađen' });
+    }
+
+    const updatedZahtjev = await zahtjev.update({
+      odobren: odobren,
+      tekst_upita: addToTekst ? `${zahtjev.tekst_upita} ODGOVOR ADMINA: ${addToTekst}` : zahtjev.tekst_upita,
+    });
+
+    res.status(200).json({
+      poruka: 'Zahtjev je uspješno ažuriran',
+      zahtjev: updatedZahtjev,
+    });
+  } catch (error) {
+    console.error('Greška prilikom ažuriranja zahtjeva:', error);
+    res.status(500).json({ greska: 'Greška na serveru' });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
