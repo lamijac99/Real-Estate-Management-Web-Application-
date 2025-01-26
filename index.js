@@ -298,6 +298,8 @@ function logQuery(korisnik_id, nekretnina_id) {
   return { success: true };
 }
 
+// 1. treca ruta ispravka
+
 app.post('/upit', async (req, res) => {
   
   if (!req.session.username) {
@@ -340,9 +342,53 @@ app.post('/upit', async (req, res) => {
   }
 });
 
-/*
-Updates any user field
-*/
+
+//1.  cetvrta ruta
+app.get('/upiti/moji', async (req, res) => {
+ 
+  if (!req.session.username) {
+    return res.status(401).json({ greska: 'Neautorizovan pristup' });
+  }
+
+  try {
+    
+    const users = await readJsonFile('korisnici');
+    const nekretnine = await readJsonFile('nekretnine');
+
+    
+    const loggedInUser = users.find(user => user.username === req.session.username);
+
+    if (!loggedInUser) {
+      return res.status(401).json({ greska: 'Neautorizovan pristup' });
+    }
+
+    
+    const korisnikoviUpiti = [];
+
+    nekretnine.forEach(nekretnina => {
+      nekretnina.upiti.forEach(upit => {
+        if (upit.korisnik_id === loggedInUser.id) {
+          korisnikoviUpiti.push({
+            id_nekretnine: nekretnina.id,
+            tekst_upita: upit.tekst_upita
+          });
+        }
+      });
+    });
+
+    
+    if (korisnikoviUpiti.length === 0) {
+      return res.status(404).json([]); 
+    }
+
+   
+    return res.status(200).json(korisnikoviUpiti);
+  } catch (error) {
+    console.error('Greška prilikom dohvaćanja korisnikovih upita:', error);
+    res.status(500).json({ greska: 'Internal Server Error' });
+  }
+});
+
 app.put('/korisnik', async (req, res) => {
   // Check if the user is authenticated
   if (!req.session.username) {
