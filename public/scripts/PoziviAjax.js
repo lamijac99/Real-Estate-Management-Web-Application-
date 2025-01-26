@@ -186,12 +186,32 @@ const PoziviAjax = (() => {
         ajax.send()
     }
 
+
+    //pocetak 2. zadatka
+
+    function impl_getMojiUpiti(fnCallback) {
+        ajaxRequest('GET', '/upiti/moji', null, (error, data) => {
+            console.log('Odgovor sa servera:', error, data);
+            if (error) {
+                fnCallback(error, null);
+            } else {
+                try {
+                    const upiti = JSON.parse(data);
+                    fnCallback(null, upiti);
+                } catch (parseError) {
+                    fnCallback(parseError, null);
+                }
+            }
+        });
+    }
+
     return {
         postLogin: impl_postLogin,
         postLogout: impl_postLogout,
         getKorisnik: impl_getKorisnik,
         putKorisnik: impl_putKorisnik,
         postUpit: impl_postUpit,
-        getNekretnine: impl_getNekretnine
+        getNekretnine: impl_getNekretnine,
+        getMojiUpiti: impl_getMojiUpiti
     };
 })();
