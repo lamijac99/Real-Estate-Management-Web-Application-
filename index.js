@@ -1,7 +1,7 @@
 const express = require('express');
 const session = require("express-session");
 const path = require('path');
-const fs = require('fs').promises; // Using asynchronus API for file read and write
+const fs = require('fs').promises; 
 const bcrypt = require('bcrypt');
 
 const app = express();
@@ -15,7 +15,26 @@ app.use(session({
 
 app.use(express.static(__dirname + '/public'));
 
-// Enable JSON parsing without body-parser
+app.use(express.json());
+
+
+const { Sequelize } = require('sequelize');
+
+
+const sequelize = new Sequelize('wt24', 'root', 'password', {
+  host: 'localhost',
+  dialect: 'mysql',
+});
+
+// Testiranje veze sa bazom
+sequelize.authenticate()
+  .then(() => {
+    console.log('Veza sa bazom uspješna!');
+  })
+  .catch(err => {
+    console.error('Nema veze sa bazom:', err);
+  });
+
 app.use(express.json());
 
 /* ---------------- SERVING HTML -------------------- */
@@ -74,7 +93,6 @@ async function saveJsonFile(filename, data) {
 
 
 
-//   1.   MOJ KOD ZA PRVU RUTU
 const moment = require('moment');
 
 let loginAttempts = {};
@@ -85,21 +103,28 @@ function logLoginAttempt(username, status) {
 
   fs.appendFile(path.join(__dirname, 'prijave.txt'), logMessage, (err) => {
       if (err) {
-          console.error('greska:', err);
+          console.error('Greskica:', err);
       }
   });
 }
 
-app.post('/login', async (req, res) => {
-  const jsonObj = req.body;
+//  
+const { Korisnik } = require('./models'); 
+const { Nekretnina } = require('./models');  //  
+const { Upit } = require('./models');  // 
+const { Zahtjev } = require('./models');
 
+
+
+app.post('/login', async (req, res) => {
   const { username, password } = req.body;
-    
+
+  
   if (loginAttempts[username]) {
     const userAttempts = loginAttempts[username];
 
     if (userAttempts.blockedUntil && Date.now() < userAttempts.blockedUntil) {
-      return res.status(429).json({ greska: 'Previse neuspjesnih pokusaja. Pokusajte ponovo za 1 minutu.' });
+      return res.status(429).json({ greska: 'Previše neuspješnih pokušaja. Pokušajte ponovo za 1 minutu.' });
     } else if (userAttempts.blockedUntil && Date.now() >= userAttempts.blockedUntil) {
       userAttempts.attempts = 0;
       userAttempts.blockedUntil = null;
@@ -107,51 +132,49 @@ app.post('/login', async (req, res) => {
   }
 
   try {
-    const data = await fs.readFile(path.join(__dirname, 'data', 'korisnici.json'), 'utf-8');
-    const korisnici = JSON.parse(data);
-    let found = false;
+   
+    const korisnik = await Korisnik.findOne({
+      where: {
+        username: username
+      }
+    });
 
-    for (const korisnik of korisnici) {
-      if (korisnik.username == jsonObj.username) {
-        const isPasswordMatched = await bcrypt.compare(jsonObj.password, korisnik.password);
+    if (korisnik) {
+     
+      const isPasswordMatched = await bcrypt.compare(password, korisnik.password);
 
-        if (isPasswordMatched) {
-          req.session.username = korisnik.username;
-          logLoginAttempt(username, 'uspješno');
-          
+      if (isPasswordMatched) {
+        req.session.username = korisnik.username;
+        logLoginAttempt(username, 'uspješno');
+        
+        
+        loginAttempts[username] = { attempts: 0, blockedUntil: null };
+        
+        return res.json({ poruka: 'Uspješna prijava' });
+      } else {
+        logLoginAttempt(username, 'neuspješno');
+        
+        if (!loginAttempts[username]) {
           loginAttempts[username] = { attempts: 0, blockedUntil: null };
-          found = true;
-          break;
-        }else {
-          found = false;
-          logLoginAttempt(username, 'neuspješno');
-          
-          
-          if (!loginAttempts[username]) {
-              loginAttempts[username] = { attempts: 0, blockedUntil: null };
-          }
+        }
 
-          loginAttempts[username].attempts += 1;
+        loginAttempts[username].attempts += 1;
 
-          if (loginAttempts[username].attempts >= 3) {
-              loginAttempts[username].blockedUntil = Date.now() + 60000; 
-              return res.status(429).json({ greska: 'Previše neuspjesnih pokušaja. Pokusajte ponovo za 1 minutu.' });
-          }
+        if (loginAttempts[username].attempts >= 3) {
+          loginAttempts[username].blockedUntil = Date.now() + 60000; 
+          return res.status(429).json({ greska: 'Previše neuspješnih pokušaja. Pokušajte ponovo za 1 minutu.' });
+        }
 
-      }}
-    }
-
-    if (found) {
-      res.json({ poruka: 'Uspješna prijava' });
+        return res.json({ poruka: 'Neuspješna prijava' });
+      }
     } else {
-      res.json({ poruka: 'Neuspješna prijava' });
+      return res.json({ poruka: 'Neuspješna prijava' });
     }
   } catch (error) {
     console.error('Error during login:', error);
     res.status(500).json({ greska: 'Internal Server Error' });
   }
 });
-
 //  1. kod za drugu rutu
 app.get('/nekretnine/top5', async (req, res) => {
   const { lokacija } = req.query;
@@ -214,28 +237,24 @@ app.get('/korisnik', async (req, res) => {
     return res.status(401).json({ greska: 'Neautorizovan pristup' });
   }
 
-  // User is logged in, fetch additional user data
   const username = req.session.username;
 
   try {
-    // Read user data from the JSON file
-    const users = await readJsonFile('korisnici');
-
-    // Find the user by username
-    const user = users.find((u) => u.username === username);
+    // Fetch the user data from the database using Sequelize
+    const user = await Korisnik.findOne({ where: { username: username } });
 
     if (!user) {
-      // User not found (should not happen if users are correctly managed)
+      // User not found
       return res.status(401).json({ greska: 'Neautorizovan pristup' });
     }
 
-    // Send user data
+    // Send user data without the password
     const userData = {
       id: user.id,
       ime: user.ime,
       prezime: user.prezime,
       username: user.username,
-      password: user.password // Should exclude the password for security reasons
+      // Do not include password for security reasons
     };
 
     res.status(200).json(userData);
