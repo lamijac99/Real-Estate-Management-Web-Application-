@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     divUpit.classList.add('upit');
                     divUpit.style.display = 'none';
                     divUpit.innerHTML = `  
-                        <p><strong>Username:</strong> ${upit.korisnik_username}</p>
+                        <p><strong>Username:</strong> ${upit.korisnik_id}</p>
                         <p>${upit.tekst_upita}</p>
                     `;
                     upitiCarousel.appendChild(divUpit);
@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Funkcionalnost za prikaz top 5 nekretnina na lokaciji
-            document.getElementById('lokacija-link').addEventListener('click', (e) => {
+          document.getElementById('lokacija-link').addEventListener('click', (e) => {
                 e.preventDefault();
                 const lokacija = data.lokacija;  // Direktno dohvaćanje iz data objekta
                 const top5Container = document.getElementById('top5-nekretnine');
