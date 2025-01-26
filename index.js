@@ -459,14 +459,17 @@ app.get('/nekretnina/:id', async (req, res) => {
     const posljednjaTriUpita = nekretnina.upiti.slice(-3);
 
     const detaljiNekretnine = {
-      id: nekretnina.id,
-      lokacija: nekretnina.lokacija,
-      cijena: nekretnina.cijena,
-      kvadratura: nekretnina.kvadratura,
-      opis: nekretnina.opis,
-      upiti: posljednjaTriUpita
-
-      //dodati ostale karakteristike
+      id: nekretnina.id, // 
+      naziv: nekretnina.naziv, // 
+      tip_nekretnine: nekretnina.tip_nekretnine, // 
+      lokacija: nekretnina.lokacija, // 
+      cijena: nekretnina.cijena, // 
+      kvadratura: nekretnina.kvadratura, // 
+      tip_grijanja: nekretnina.tip_grijanja, // 
+      godina_izgradnje: nekretnina.godina_izgradnje, // 
+      datum_objave: nekretnina.datum_objave, // 
+      opis: nekretnina.opis, // 
+      upiti: posljednjaTriUpita // 
     };
 
     return res.status(200).json(detaljiNekretnine);
