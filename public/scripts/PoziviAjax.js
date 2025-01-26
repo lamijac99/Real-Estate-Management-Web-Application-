@@ -205,6 +205,25 @@ const PoziviAjax = (() => {
         });
     }
 
+    function impl_getNekretnina(id, fnCallback) {
+        const url = `/nekretnina/${id}`;
+        ajaxRequest('GET', url, null, (error, data) => {
+            if (error) {
+                fnCallback(error, null);
+            } else {
+                try {
+                    const nekretnina = JSON.parse(data);
+                    fnCallback(null, nekretnina);
+                } catch (parseError) {
+                    fnCallback(parseError, null);
+                }
+            }
+        });
+    }
+
+    
+    
+
     return {
         postLogin: impl_postLogin,
         postLogout: impl_postLogout,
@@ -212,6 +231,8 @@ const PoziviAjax = (() => {
         putKorisnik: impl_putKorisnik,
         postUpit: impl_postUpit,
         getNekretnine: impl_getNekretnine,
-        getMojiUpiti: impl_getMojiUpiti
+        getMojiUpiti: impl_getMojiUpiti,
+        getNekretnina: impl_getNekretnina
+
     };
 })();
